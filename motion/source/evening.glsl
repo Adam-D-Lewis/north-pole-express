@@ -1,0 +1,165 @@
+// B21. An independent sky, water and pair of curtains replace all of the
+// exterior light in the B14 framing reference. Distances are world metres.
+uniform sampler2D evening, surface, textile, lightsNorth;
+uniform vec2 moonPosition;
+
+vec3 skyTone(vec3 x) {
+    vec3 col=sqrt(clamp((x*(2.51*x+.048))/(x*(2.43*x+.6)+.162),0.,1.));
+    col*=1.036-.033*col;
+    return min((col+col*(1.-col)*.046)*.975+vec3(.022,.025,.043),vec3(1.));
+}
+
+vec3 dusk(vec2 uv) {
+    vec2 px=uv*vec2(1280.,720.);
+    vec2 c=vec2(uv.x,uv.y*2.);
+    vec3 ink=textureLod(evening,c,0.).rgb;
+    vec2 ray=px/vec2(1280.,264.);
+    vec3 green=textureLod(lightsNorth,ray,1.32).rgb*.67+
+               textureLod(lightsNorth,ray,2.7).rgb*.37+
+               textureLod(lightsNorth,ray,4.1).rgb*.34;
+    green*=1.-brush(185.,254.,px.y);
+    float star=brush(.086,.45,ink.r)*brush(33.,59.,length(px-moonPosition));
+    ink+=ink*star*.13*sin(1.6*time+.041*px.x+.015*px.y);
+    // A quieter part of the same evening, with the moon still above the
+    // left-hand valley. A veil of haze sits low along the far shore.
+    vec3 tint=vec3(.55,.629,.774);
+    float fade=brush(110.,278.,px.y);
+    vec3 sky=skyTone(ink*tint+.48*green);
+    sky*=1.-.144*fade;
+    return sky;
+}
+
+float ripple(vec2 coord, float lod){
+    return textureLod(surface,coord,lod).r;
+}
+
+vec3 silk(vec2 uv) {
+    vec2 ref=vec2(1280.,720.)*uv;
+    float y=max(uv.y-.417,.00025);
+#ifdef B22
+    float z=(13.8+rise)*.801*size.x/(size.y*y);
+#else
+    float z=13.8*.801*size.x/(size.y*y);
+#endif
+    vec2 point=vec2((uv.x-.5)*z/.801,z)-ride*time;
+    // Use the actual Mo i Rana wavelets. Filter their footprints at grazing
+    // angles so the wave highlights near the horizon do not crawl.
+    vec2 cell=(point+vec2(431.,0.))*vec2(6.77,5.06)+vec2(-.481,.635)*time;
+    vec2 q=cell/1536.;
+    float footprint=max(z*z*5.06/(.801*size.x*13.8),z*6.77/(.801*size.x));
+    float lod=clamp(log2(max(1.,footprint))-.33,0.,5.6);
+    float a=ripple(q,lod+.22);
+    float b=ripple(q*vec2(.39,.56)+vec2(.045,-.083)+vec2(.00016,-.00078)*time,max(0.,lod-.71));
+    float c=ripple(q*vec2(.17,.31)+vec2(.422,.229)+vec2(.00031,.00043)*time,max(.27,lod-1.38));
+    float d=ripple(q*vec2(.92,1.28)+vec2(.62,.34)+vec2(-.00036,.00051)*time,lod+.52);
+    float ridge=.67*a+.34*b+.23*c+.14*d;
+    float distanceFade=1.-brush(122.,428.,z);
+    float face=.5+.5*tanh(1.16*ridge);
+    vec3 water=mix(vec3(.082,.137,.225),vec3(.198,.26,.419),.38+.48*face+.11*c);
+    water*=.95+.10*b+.05*a;
+    water+=vec3(.032,.031,.028)*(1.-distanceFade);
+    // Rough water integrates rays over a tall and rather narrow cone. Keep
+    // only the coloured light and a low-frequency contact shadow from the set.
+    float delta=brush(.028,.171,y);
+    vec2 facet=vec2(.0046*(a+.71*c),.022*(b-.43*c+.45*d))*delta;
+    float width=clamp(.025+.224*y,.029,.108);
+    vec3 warm=vec3(0.);
+    float blocked=0.;
+    float weight=0.;
+    for(int i=-5;i<=5;i++){
+        float h=float(i)/5.;
+        vec2 st=uv+facet+vec2(facet.x*h*.41,h*width-.039*y);
+        float w=exp(-h*h*2.74);
+        vec4 average=textureLod(reflection,st,3.48+log2(size.x/1280.)+.79*abs(h));
+        float energy=max(0.,average.r-.81*average.b-.14*average.a);
+        warm+=w*energy*vec3(1.,.485+.21*average.g,.195+.16*average.b);
+        blocked+=w*average.a;
+        weight+=w;
+    }
+    warm/=weight;
+    blocked/=weight;
+    vec4 underside=textureLod(reflection,uv+.46*facet,3.41+log2(size.x/1280.));
+    water*=1.-.22*blocked-.16*underside.a;
+    float flash=pow(clamp(.416+.269*ridge+.069*b,0.,1.),2.13);
+    vec3 light=warm*(.47+flash*3.49);
+    vec3 sparks=textureLod(reflection,uv+1.36*facet-vec2(0.,.21*y*face),2.62+log2(size.x/1280.)).rgb;
+    light+=vec3(1.,.71,.29)*max(0.,sparks.r-1.31*sparks.b-.17)*(.063+.86*flash);
+    water+=light;
+    float slide=ref.x-moonPosition.x+3.3*cos(time*.513)+6.36*a+4.19*c;
+    float spread=31.+.171*max(0.,ref.y-350.);
+    float glint=exp(-sq(slide/spread));
+    float veil=exp(-sq(slide/(spread*2.35)));
+    float lobe=exp(-sq((ref.y-484.)/207.));
+    float shine=min(1.,pow(max(0.,ridge+.197),2.73)*.245);
+    float path=(.035*veil+glint*.17+shine*glint*.777)*lobe;
+    path*=brush(305.,373.,ref.y)*(1.-.81*blocked)*(1.-.74*underside.a);
+    water+=vec3(1.,.787,.489)*path;
+    float displace=.39*noise(vec2(c,b)+time*.032)+.49*ridge;
+    water+=vec3(.067,.145,.198)*smoothstep(.429,.964,displace)*(.49+.128*c);
+    return water;
+}
+
+vec3 landscape(vec2 uv){
+    vec4 mountain=textureLod(relief,vec2(uv.x,uv.y*2.),max(.04,log2(float(textureSize(relief,0).x)/size.x))).rgba;
+    vec3 base=uv.y<.417?dusk(uv):silk(uv);
+    return base*(1.-mountain.a)+mountain.rgb;
+}
+
+// Keep the exact cup and coaster. Estimate foreground coverage only where the
+// original lake touches the porcelain. A red key alone leaves its dark blue
+// backing mixed into the pixels of the rim and the hole in the handle.
+void porcelain(vec2 p,vec3 source,inout float gap,inout vec3 ceramic) {
+    if (p.x<196.||p.x>382.||p.y<710.||p.y>837.)return;
+    if (p.y>754.&&p.x>212.&&p.x<318.)return;
+    if (p.y>829. && p.x<344.) return;
+    vec3 backing=vec3(.004,.048,.151);
+    float key=source.r-.36*source.b;
+    float low=key,high=key;
+    vec3 neighbour=source;
+    for(int j=0;j<12;j++){
+        float a=float(j)*.52359878;
+        vec2 step=vec2(cos(a),sin(a));
+        vec3 c=textureLod(plate,(p+step*3.27)/vec2(1672.,941.),0.).rgb;
+        float v=c.r-.36*c.b;
+        if(v>high){high=v;neighbour=c;}
+        low=min(low,v);
+    }
+    // A key transition lies within a few texels of a cool, dark pixel.
+    float a=brush(.17,.84,(key+.036)/max(.44,high+.036));
+    a=mix(a,1.-gap,brush(.032,.148,low));
+    a*=brush(.043,.23,key);
+    vec3 lifted=max(vec3(0.),source-(1.-a)*backing)/max(.35,a);
+    vec3 edge=mix(neighbour,lifted,brush(.35,.97,a));
+    ceramic=mix(edge,source,brush(.81,1.,a));
+    // The honey-coloured bloom outside the top rim is brighter than the
+    // original key. Use its own coverage ramp, then sample the clean glaze
+    // just inside it. No dark backing should survive on bright snow.
+    float outer=1.-brush(752.,760.,p.y);
+    if(p.x>325.)outer=max(outer,1.-brush(766.,775.,p.y));
+    float edgeOnly=outer*brush(.61,.79,high)*(1.-brush(.17,.44,low));
+    float glaze=brush(.37,.922,source.r);
+    a=mix(a,glaze,edgeOnly);
+    ceramic=mix(ceramic,neighbour,edgeOnly*(1.-brush(.79,.99,source.r)));
+    float crest=1.-brush(741.,746.,p.y);
+    if(p.x<215.)crest=1.-brush(747.,752.,p.y);
+    if(p.x>313.)crest=1.-brush(741.+.52*(p.x-313.),746.+.52*(p.x-313.),p.y);
+    if(p.x>328.)crest=1.-brush(764.+.012*sq(max(0.,p.x-337.)),769.+.012*sq(max(0.,p.x-337.)),p.y);
+    a=mix(a,glaze,crest);
+    ceramic=mix(ceramic,neighbour,crest*(1.-brush(.78,.957,source.r)));
+    gap=1.-a;
+}
+
+vec3 woolCurtains(vec3 color,vec2 p,float lamp) {
+    float x=min(p.x,1672.-p.x);
+    if(x>147.)return color;
+    vec2 uv=vec2(p.x<160.?p.x:p.x-1352.,p.y)/vec2(320.,944.);
+    vec4 velvet=texture(textile,uv);
+    // The cloth sits in front of the jamb and casts a penumbra on the wood.
+    vec2 offset=vec2((p.x<160.?-1.:1.)*7.,-3.)/vec2(320.,944.);
+    float shade=textureLod(textile,uv+offset,4.28).a;
+#ifdef B22
+    hem(p,offset,velvet,shade);
+#endif
+    vec3 behind=color*(1.-.6*shade);
+    return behind*(1.-velvet.a)+velvet.rgb*vec3(1.,.85,.94)*(1.+lamp);
+}

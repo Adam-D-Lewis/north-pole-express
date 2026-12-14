@@ -1,0 +1,371 @@
+"""Render a miniature Set through the B14 window using a shared train clock."""
+
+import math
+
+import av
+import moderngl as gl
+import numpy as np
+from bank import sphere, stick
+from weather import Snow
+from window_seat import (
+    ANGLE,
+    AVERAGE,
+    FPS,
+    QUAD,
+    ROOT,
+    SHUTTER,
+    SOURCE,
+    SPEED,
+    VIEWS,
+    VX,
+    VZ,
+)
+
+VELOCITY = (VX, -VZ)
+HIGHLIGHTS = """#version 430 core
+uniform sampler2D image;
+out vec4 color;
+void main(){
+    vec3 c=texelFetch(image,ivec2(gl_FragCoord.xy),0).rgb;
+    float bulb=smoothstep(.99,1.79,max(c.r,c.g));
+    float amber=smoothstep(.61,.87,c.r)*smoothstep(.28,.63,c.r-c.b);
+    color=vec4(c*(bulb+.57*amber*(1.-bulb)),1.);
+}"""
+
+PLUME = """#version 430 core
+uniform float time;
+uniform vec2 size,velocity;
+uniform mat4 observer=mat4(1.);
+in vec3 base;
+in vec2 specs;
+out vec2 uv;
+out vec2 scale;
+void main(){
+    vec2 p=vec2(gl_VertexID&1,(gl_VertexID>>1)&1);
+    uv=p;
+    scale=specs;
+    vec3 q=base;
+    q.xz+=velocity*time;
+    q.x+=specs.x*(p.x-.5)*19.;
+    q.y+=specs.x*(1.-p.y)*12.;
+    q=(observer*vec4(q,1.)).xyz;
+    vec2 xy=(vec2(.5,.417)+vec2(.801,-.801*size.x/size.y)*q.xy/q.z)*2.-1.;
+    gl_Position=vec4(xy*q.z,q.z-1.,q.z);
+}"""
+WISPS = """#version 430 core
+in vec2 uv;
+in vec2 scale;
+uniform float time;
+out vec4 frag;
+float hash(vec2 p){
+    vec3 q=fract(p.xyx*.1031);
+    q+=dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p){
+    vec2 i=floor(p),f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+               mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+void main(){
+    float h=1.-uv.y,t=time+scale.y;
+    float y=h*7.8-t*.94;
+    float x=(uv.x-.5)*19.-h*(3.28+.84*sin(t*.39));
+    float bend=.5*h*sin(y*1.23+.35*t)+.93*h*sin(y*2.69-.53*t);
+    x+=bend;
+    float drift=noise(vec2(x*.81-t*.15,y));
+    float wisps=noise(vec2(x*2.09+t*.22,y*2.79)+drift);
+    float detail=noise(vec2(x*4.47,y*7.11)-wisps);
+    float w=.36+h*2.59;
+    float d=(x+.83*(wisps-.5)*w)/w;
+    float alpha=.59*exp(-1.62*d*d)*(.52*drift+.35*wisps+.34*detail)
+                  *(1.-smoothstep(.29,.97,h))*smoothstep(0.,.028,h);
+    vec3 c=mix(vec3(.98,.754,.56),vec3(.685,.763,.907),smoothstep(.0,.54,h));
+    frag=vec4(c*alpha,alpha);
+}"""
+
+
+def program_source(name, edition="B20"):
+    src = (SOURCE / name).read_text()
+    defines = "#version 430 core\n#define B20"
+    if edition in ("B21", "B22"):
+        defines += "\n#define B21"
+        if name == "fjord.frag":
+            src = src.replace(
+                "// B21 evening pass", (SOURCE / "evening.glsl").read_text()
+            )
+    if edition == "B22":
+        defines += "\n#define B22"
+        if name == "fjord.frag":
+            src = src.replace("// Cabin motion", (SOURCE / "cabin.glsl").read_text())
+    return src.replace("#version 430 core", defines)
+
+
+def lamp_pools(lamps):
+    """Soft pools of light, evaluated in the same atlas as the cast shadows."""
+    size = (4032, 2040)
+    a = np.zeros((*size[::-1], 2), "f4")
+    for x, y, z, w, lum in lamps:
+        u = (x + 490) * 6
+        v = (z + 24) * 6
+        sigma = w * 6 * 0.64
+        x0, x1 = max(0, int(u - 4 * sigma)), min(size[0], int(u + 4 * sigma))
+        y0, y1 = max(0, int(v - 4 * sigma)), min(size[1], int(v + 4 * sigma))
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        energy = lum * np.exp(-((xx - u) ** 2 + (yy - v) ** 2) / (sigma * sigma))
+        a[y0:y1, x0:x1, 0] += energy
+        a[y0:y1, x0:x1, 1] += energy * y
+    return size, a
+
+
+def texture(c, size, channels=4, kind="f2", data=None):
+    tex = c.texture(size, channels, data, dtype=kind, alignment=1)
+    tex.repeat_x = tex.repeat_y = False
+    return tex
+
+
+class Ride:
+    def __init__(
+        self, world, width, samples, seconds, cast=None, edition="B20", cabin=None
+    ):
+        self.cabin = cabin
+        if (edition == "B22") != (cabin is not None):
+            raise ValueError("Supply the animated cabin only for B22")
+        self.w, self.h = size = (width, width * 9 // 16)
+        self.samples = samples
+        self.seconds = seconds
+        c = self.ctx = gl.create_standalone_context(
+            require=430, backend="egl", libegl="libEGL.so.1", libgl="libGL.so.1"
+        )
+        print(c.info["GL_RENDERER"], size, samples, "samples", flush=True)
+        self.artists = cast(c, size) if cast else None
+        self.snow = Snow(
+            *size,
+            "B2",
+            seed=9119,
+            density=1.14,
+            amt=1.48,
+            angle=math.pi / 2 - ANGLE,
+            train=SPEED,
+            window=False,
+            existing=c,
+            near=5.6,
+            duration=seconds,
+        )
+        self.snow.p["exposure"].value = SHUTTER
+
+        p = self.scenery = c.program(
+            vertex_shader=program_source("miniatures.vert", edition),
+            fragment_shader=program_source("miniatures.frag", edition),
+        )
+        p["velocity"].value = VELOCITY
+        p["size"].value = size
+        p["moon"].value = 7
+        p["heights"].value = 8
+        p["pools"].value = 9
+        if edition in ("B21", "B22"):
+            from moonrise import KEY
+
+            p["sunKey"].value = KEY
+        shapes = [(c.buffer(a), c.buffer(b)) for a, b in (stick(6), sphere(7, 5))]
+        self.batches = []
+        for tile in world.tiles:
+            data = c.buffer(tile.data)
+            if tile.shape == 2:
+                index = c.buffer(tile.indices) if tile.indices is not None else None
+                obj = c.vertex_array(
+                    p,
+                    [(data, "3f 3f 2f", "mesh", "normal", "surface")],
+                    index_buffer=index,
+                )
+                count = 1
+            else:
+                objdata, index = shapes[tile.shape]
+                count = len(tile.data)
+                obj = c.vertex_array(
+                    p,
+                    [
+                        (objdata, "3f 3f", "mesh", "normal"),
+                        (data, "3f 3f 4f /i", "a", "b", "instance"),
+                    ],
+                    index_buffer=index,
+                )
+            self.batches.append((tile, obj, count))
+        self.batches.sort(key=lambda a: a[0].z0)
+        self.moon = c.depth_texture((13440, 6800))
+        self.heights = c.depth_texture((5376, 2720))
+        self.heights.compare_func = ""
+        self.moon.compare_func = "<="
+        for i, tex in enumerate((self.moon, self.heights)):
+            tex.repeat_x = tex.repeat_y = False
+            fb = c.framebuffer(depth_attachment=tex)
+            fb.use()
+            c.enable_only(gl.DEPTH_TEST)
+            fb.clear(depth=1.0)
+            p["pass"].value = i
+            self.draw(self.batches)
+            fb.release()
+        self.moon.use(7)
+        self.heights.use(8)
+        shape, lit = lamp_pools(world.pools)
+        self.pool = texture(c, shape, 2, "f4", lit)
+        self.pool.use(9)
+        self.smoke = c.program(vertex_shader=PLUME, fragment_shader=WISPS)
+        self.smoke["size"].value = size
+        self.smoke["velocity"].value = VELOCITY
+        chimneys = np.array(sorted(world.smoke, key=lambda pt: -pt[2]), "f4")
+        self.stacks = len(chimneys)
+        if self.stacks:
+            self.plumes = c.vertex_array(
+                self.smoke, [(c.buffer(chimneys), "3f 2f /i", "base", "specs")]
+            )
+
+        self.mirror = texture(c, (self.w * 2, self.h * 2))
+        self.reflected = c.framebuffer(
+            [self.mirror], depth_attachment=c.depth_renderbuffer(self.mirror.size)
+        )
+        self.layer = texture(c, size)
+        self.frame = c.framebuffer(
+            [self.layer], depth_attachment=c.depth_renderbuffer(size)
+        )
+        self.exposure = texture(c, size)
+        self.accumulator = c.framebuffer([self.exposure])
+        ap = self.average = c.program(vertex_shader=QUAD, fragment_shader=AVERAGE)
+        ap["singleView"].value = 0
+        self.add = c.vertex_array(ap, [])
+        self.glow = texture(c, size)
+        self.lamps = c.framebuffer([self.glow])
+        high = c.program(vertex_shader=QUAD, fragment_shader=HIGHLIGHTS)
+        high["image"].value = 0
+        self.bloom = c.vertex_array(high, [])
+        with av.open(str(ROOT / "mockups" / VIEWS["B19"])) as stream:
+            pic = next(stream.decode(video=0))
+            self.matte = texture(
+                c,
+                (pic.width, pic.height),
+                3,
+                "f1",
+                pic.to_ndarray(format="rgb24").tobytes(),
+            )
+        self.matte.build_mipmaps()
+        self.matte.filter = (gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR)
+        self.evening = None
+        if edition == "B20":
+            self.relief = texture(c, size, 4, "f1")
+            self.landscape = c.framebuffer([self.relief])
+            self.shore = c.program(
+                vertex_shader=program_source("shoreline.vert"),
+                fragment_shader=program_source("shoreline.frag"),
+            )
+            self.shore["ride"].value = VELOCITY
+            self.shore["plate"].value = 0
+            self.shore["grid"].value = (480, 128)
+            self.backdrop = c.vertex_array(self.shore, [])
+        shader = program_source("fjord.frag", edition).replace(
+            '#include "cocoa.glsl"', (SOURCE / "cocoa.glsl").read_text()
+        )
+        self.view = c.program(vertex_shader=QUAD, fragment_shader=shader)
+        for i, u in enumerate(
+            ["plate", "land", "snow", "reflection", "bloom", "relief"]
+        ):
+            self.view[u].value = i
+        self.view["passing"].value = 1
+        self.view["size"].value = size
+        self.view["ride"].value = VELOCITY
+        if edition in ("B21", "B22"):
+            from moonrise import Evening
+
+            self.evening = Evening(c, self.w, self.view)
+        if self.cabin is not None:
+            self.cabin.install(c, self.view)
+        self.quad = c.vertex_array(self.view, [])
+        self.final = c.simple_framebuffer(size, 4, dtype="f1")
+
+    def draw(self, batches):
+        current = -1
+        for tile, vao, count in batches:
+            if tile.shape != current:
+                current = tile.shape
+                self.scenery["shape"].value = current
+            vao.render(instances=count)
+
+    def render(self, n):
+        t = n / FPS
+        c = self.ctx
+        batches = [b for b in self.batches if b[0].visible(t)]
+        p = self.scenery
+        if self.cabin is not None:
+            self.cabin.expose(self, n)
+        if self.artists is not None:
+            self.artists.prepare(t, p)
+        self.accumulator.clear()
+        self.reflected.use()
+        self.reflected.clear(depth=1.0)
+        c.enable_only(gl.DEPTH_TEST)
+        p["time"].value = t
+        p["pass"].value = 2
+        p["subpixel"].value = (0, 0)
+        p["lens"].value = (0, 0)
+        self.draw(b for b in batches if b[0].z1 - VZ * t > 32)
+        self.mirror.build_mipmaps()
+        self.mirror.use(3)
+        p["pass"].value = 3
+        self.smoke["time"].value = t
+        self.average["weight"].value = 1 / self.samples
+        for j in range(self.samples):
+            angle = j * 2.399963
+            r = math.sqrt((0.168 + 0.75487766 * j) % 1)
+            at = t + SHUTTER * ((j + 0.5) / self.samples - 0.5)
+            p["time"].value = at
+            lens = (r * math.cos(angle), r * math.sin(angle))
+            jitter = ((0.31 + 0.56984 * j) % 1 - 0.5, (0.143 + 0.819172 * j) % 1 - 0.5)
+            p["lens"].value = lens
+            p["subpixel"].value = jitter
+            self.frame.use()
+            self.frame.clear(depth=1.0)
+            c.enable_only(gl.DEPTH_TEST)
+            self.draw(batches)
+            c.enable_only(gl.BLEND | gl.DEPTH_TEST)
+            c.blend_func = gl.ONE, gl.ONE_MINUS_SRC_ALPHA
+            self.frame.depth_mask = False
+            if self.stacks:
+                self.plumes.render(
+                    mode=gl.TRIANGLE_STRIP, vertices=4, instances=self.stacks
+                )
+            if self.artists is not None:
+                self.artists.draw(at, jitter)
+            self.frame.depth_mask = True
+            self.accumulator.use()
+            c.enable_only(gl.BLEND)
+            c.blend_func = gl.ONE, gl.ONE
+            self.layer.use(0)
+            self.add.render(vertices=3)
+        c.enable_only(0)
+        self.lamps.use()
+        self.exposure.use(0)
+        self.bloom.render(vertices=3)
+        self.glow.build_mipmaps()
+        self.glow.use(4)
+        self.snow.p["time"].value = t
+        c.enable_only(gl.BLEND)
+        c.blend_func = gl.ONE, gl.ONE_MINUS_SRC_ALPHA
+        self.snow.color.use()
+        self.snow.color.clear()
+        self.snow.vao.render(mode=gl.TRIANGLE_STRIP, vertices=4, instances=self.snow.n)
+        c.enable_only(0)
+        self.matte.use(0)
+        if self.evening is not None:
+            self.evening.render(t)
+        else:
+            self.landscape.use()
+            self.landscape.clear()
+            self.shore["time"].value = t
+            self.backdrop.render(vertices=6 * 480 * 128)
+            self.relief.use(5)
+        self.final.use()
+        self.view["time"].value = t
+        self.exposure.use(1)
+        self.snow.tex.use(2)
+        self.quad.render(vertices=3)
+        return self.final.read(components=3, alignment=1)
