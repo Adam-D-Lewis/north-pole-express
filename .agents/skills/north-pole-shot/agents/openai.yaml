@@ -1,0 +1,4 @@
+interface:
+  display_name: "North Pole Express"
+  short_description: "Create and review animation and sound for the train ride"
+  default_prompt: "Use $north-pole-shot to review the timing of Pip’s reaction and the train ambience in the current shot."

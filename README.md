@@ -1,0 +1,38 @@
+# North Pole Express
+
+A three-hour Christmas train ride in development. From a window seat, we watch a miniature winter landscape pass by. Pip, an elf made of frost, draws animals on the glass. Later we spot them outside along the route.
+
+**Current reference** · [B23 — The brass latch](motion/B23-the-brass-latch.mp4) combines the approved window, carriage movement and sound. Listen for a little rattle at 0:04 as the latch drops back into place. [Sound notes and rebuild instructions](North%20Pole%20Express.md#b23--the-brass-latch)
+
+The videos and interactive style comparison use Git LFS. In a fresh clone with Git LFS available, run `git lfs install --local` and `git lfs pull` before playing or rebuilding shots. Keep model downloads and temporary renders outside the project folder.
+
+## Find your way around
+
+[B22 — A little sway](motion/B22-a-little-sway.mp4) is the reference for carriage movement. Watch the sill, latch and tassels as the wheels cross a joint at 0:04.
+
+[B21 — Lamplight](motion/B21-lamplight.mp4) is the reference for the window, village, sky and water. Check the cup against snow at 0:05, the village at 0:20 and the lamps under the viaduct at 0:34.
+
+[B20 — The quiet minute](motion/B20-the-quiet-minute.mp4) sets the pace for a stretch of shore without dialogue or music. The reindeer come into view beyond the viaduct. Watch the stag at 0:53.
+
+[B19 — Skybound](motion/B19-skybound.mp4) runs 30 seconds. Watch the calf at 0:20 and follow the spark toward the ridge.
+
+[B17 — The little hop](motion/B17-the-little-hop.mp4) runs 15 seconds. Watch from 0:10 for the calf’s hop and Pip’s reaction. Compare the raw Wan takes for [Pip](motion/wan/Pip17-58beb26980ea8fce.mkv) and [the calf](motion/wan/Calf17-7559f2359e187676.mkv).
+
+Watch [B18 — Four calf takes](motion/B18-calf-comparison.mp4) at normal speed and then half speed. The [comparison notes](North%20Pole%20Express.md#b18-calf-comparison) link to each original.
+
+| What you want to do | Where to start |
+| --- | --- |
+| Follow the film | [Story](North%20Pole%20Express.md#the-window-that-knows-the-way) · [Route and timing](North%20Pole%20Express.md#the-night-run) · [Conductor script](North%20Pole%20Express.md#the-conductor) |
+| Plan the next shot | [Production defaults](North%20Pole%20Express.md#start-here-before-making-a-shot) · [Review history](North%20Pole%20Express.md#test-notes-for-production) · [Rendering plan](North%20Pole%20Express.md#how-we-would-make-it) |
+| Explore new techniques | [Animation guidance](docs/animation.md) · [External model pricing](docs/model-pricing.md) |
+| Check the look | [Concept stills](mockups/) · [Image prompts](mockups/Prompts.md) · [B1 miniature style](motion/B1-handcrafted-miniature.mp4) · [B14 window framing](mockups/B14-vertical-curtain.png) |
+| Work on motion | [Clips](motion/) · [Raw Wan takes](motion/wan/) · [Source](motion/source/) · [B20 and B21 route](motion/source/winter_line.py) · [Window studies](motion/source/window_seat.py) · [Shot settings](motion/source/shots.json) · [Rebuilding a shot](North%20Pole%20Express.md#how-to-reuse-a-performance) |
+| Work on sound | [Sound folder](sound/) · [Opening](sound/opening.mp3) · [Steady ride](sound/travel.mp3) · [Recording, credits and mixing](sound/Source.md) · [Printable conductor cues](Conductor.pdf) |
+
+## Working with Codex
+
+The [project instructions](AGENTS.md) point to the [production guide](North%20Pole%20Express.md), where we keep decisions and shot history. To use the [animation and sound skill](.agents/skills/north-pole-shot/SKILL.md), try “Use `$north-pole-shot` to check whether Pip reacts too early in B17.”
+
+## Earlier studies
+
+Open the [interactive style comparison](North%20Pole%20Express.html) locally to compare the original three looks. The [original treatment](North%20Pole%20Express.pdf) and [one-minute pilot](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) predate the current window design. The [pilot folder](pilot/) also contains the [village motion comparison](pilot/Village-motion-comparison.mp4) that led to our 48 fps choice.
