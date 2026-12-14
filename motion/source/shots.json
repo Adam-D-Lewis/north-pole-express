@@ -1,0 +1,209 @@
+{
+  "Herd20": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "Locked-off camera. In a charming handcrafted stop motion miniature film, three woolly needle-felted reindeer puppets stand in place on a perfectly plain chroma green background. For the first moment the two adults graze quietly. Then the large reindeer on the LEFT slowly raises its head all the way up from the ground and looks curiously toward the camera, ears pricking, holding its head up. Its gorgeous branching antlers rise with its head. The tiny calf blinks and turns its head slightly. The doe on the right keeps nibbling with her nose down. Very gentle lifelike motion. Their feet remain firmly planted in the same spot, the three reindeer stay separate. Keep all the wool textures and colors, same lighting and same solid green screen throughout the shot. Full bodies. Still camera.",
+      "seed": 21938847
+    }
+  },
+  "Calf18": {
+    "puppet": {
+      "name": "calf",
+      "time": 10.5,
+      "left": 283,
+      "top": 207,
+      "scale": 1.0
+    },
+    "generation": {
+      "width": 768,
+      "height": 432,
+      "length": 81,
+      "prompt": "Fixed camera, continuous full-body side view. The small silver frost reindeer calf stands still for a beat, dips its shoulders, pushes off with its hind legs and makes one small playful hop to the left. The front hooves land just before the hind hooves. It bends its legs to absorb the landing, then stands quietly. Keep all four slender legs, delicate antlers and glowing frost markings consistent. The whole calf stays visible at the same scale against plain solid black.",
+      "seed": 21938847
+    }
+  },
+  "Calf17": {
+    "puppet": {
+      "name": "calf",
+      "time": 10.5,
+      "left": 450,
+      "top": 222,
+      "scale": 1.28
+    },
+    "generation": {
+      "width": 640,
+      "height": 512,
+      "length": 49,
+      "prompt": "A single small silver-blue reindeer fawn in left-facing profile, full body, comes to life. It flicks its ear, bends its legs to gather itself and makes ONE small playful bounding hop to the left. It lifts both front feet and pushes off with its hind hooves, then lands softly on its front feet followed by the hind feet. It stands still and gently dips its nose to sniff. Charming natural deer movement in a fine hand-animated winter illustration. Preserve its delicate silver frost outline, little forked antlers, lively eye, four slender legs and spotted coat. The entire fawn stays visible against a perfectly plain solid black background. Locked camera, continuous side view, fixed scale.",
+      "seed": 21938847
+    }
+  },
+  "Pip17": {
+    "puppet": {
+      "name": "pip",
+      "time": 11.5,
+      "left": 202,
+      "top": 258,
+      "scale": 1.28
+    },
+    "generation": {
+      "width": 448,
+      "height": 512,
+      "length": 41,
+      "prompt": "The little frost elf watches something delightful approach from the right. He lifts his eyebrows, tilts his head curiously and leans forward a tiny bit. He blinks once and breaks into a delighted smile, his cheeks rising. His open mitten remains extended and his boots stay planted. His red pom-pom gives a very small bob. Subtle expressive acting, a delicate hand-animated Christmas illustration. Keep his silver frosted beanie, single red pom-pom, scarf, tiny boots, glowing outlines and warm face exactly consistent. Fixed full body framing, stationary camera, plain solid black background. He is alone.",
+      "seed": 21938847
+    }
+  },
+  "A1": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "The viewer is riding a moving train. A continuous tracking shot out through the train's side window, fixed to the carriage. We travel smoothly forward around a bend. Snowy bushes pass quickly to the right, the riverbank with three reindeer glides slowly rightward, distant mountains barely move. The reindeer turn their heads to watch us pass. The little elf standing on the bottom right window ledge carefully lets go of the white pompom on his red hat and lowers both hands. His scarf flutters in the breeze. Our locomotive ahead puffs a rolling plume of steam. Amber lights ripple on the flowing water. Gentle falling snow. The wooden window frame and brass latch stay perfectly still at the edges of the screen throughout. Luminous hand-painted animated Christmas storybook, rich gouache brushstrokes on paper, organic full animation with exquisitely drawn silhouettes and delicate color.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 48,
+      "start": 0,
+      "end": 80,
+      "crf": 16,
+      "seed": 2096,
+      "branch": 1.0,
+      "angle": 0.92,
+      "dof": 1.13,
+      "speed": 4.73,
+      "direction": 1.0,
+      "expose": 0.0138,
+      "snow": 0.69,
+      "flakes": 1.16
+    }
+  },
+  "A2": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "A very slow dolly left. The entire landscape drifts gently toward the right side of the screen. Through a fixed window, the snow covered Christmas tree on the right edge glides away to the right, out of view. Small snow-covered pines enter from the left and slide towards the right in the lower quarter of the window. The moon and the little row of three warmly lit cabins across the fjord stay in place. Silver and golden reflections shimmer on tiny moving ripples. Snowflakes drift down. The brass latch, paper star and window frame are still throughout. One continuous quiet tracking shot. Luminous hand-painted animated Christmas storybook, rich gouache brushstrokes on paper, organic full animation with exquisitely drawn silhouettes and delicate color.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 96,
+      "start": 0,
+      "end": 80,
+      "crf": 16,
+      "seed": 104,
+      "branch": 1.0,
+      "angle": 1.43,
+      "dof": 3.14,
+      "speed": 7.05,
+      "direction": 1.0,
+      "expose": 0.0142,
+      "snow": 0.52,
+      "flakes": 1.1
+    }
+  },
+  "B1": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "The viewer is riding a moving train. A continuous tracking shot out through the train's side window, fixed to the carriage. We travel smoothly forward around a bend. Snowy bushes pass quickly to the right, the riverbank with three reindeer glides slowly rightward, distant mountains barely move. The reindeer turn their heads to watch us pass. The little elf standing on the bottom right window ledge carefully lets go of the white pompom on his red hat and lowers both hands. His scarf flutters in the breeze. Our locomotive ahead puffs a rolling plume of steam. Amber lights ripple on the flowing water. Gentle falling snow. The wooden window frame and brass latch stay perfectly still at the edges of the screen throughout. A high-end stop motion film. Tangible handcrafted miniature in a warmly lit scale model set, tiny needle felted wool puppets, hand stitching, velvet and candlelit brass. Preserve every tactile fiber.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 48,
+      "start": 0,
+      "end": 52.0,
+      "crf": 16,
+      "seed": 2096,
+      "branch": 1.0,
+      "angle": 0.92,
+      "dof": 1.58,
+      "speed": 4.73,
+      "direction": 1.0,
+      "expose": 0.0125,
+      "snow": 0.54,
+      "flakes": 1.01
+    }
+  },
+  "B2": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "A smooth traveling shot from inside a train in motion. Looking sideways out of the window. Nearby snow-covered fir trees sweep past the window from left to right, revealing the moonlit fjord. Snowy banks pass quickly. The cabins on the far shore drift very slowly to the right, mountains and moon almost motionless. Near trees pass much faster than the far ones, beautiful three dimensional parallax. Golden reflections shimmer in the water and the silver moonlight glitters on tiny waves. A few snowflakes. The wooden frame, frost and glowing star reflected in the glass remain perfectly still at the screen edges. Camera fixed to the train. Steady, peaceful pace. A high-end stop motion film. Tangible handcrafted miniature in a warmly lit scale model set, tiny needle felted wool puppets, hand stitching, velvet and candlelit brass. Preserve every tactile fiber.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 96,
+      "start": 0,
+      "end": 80,
+      "crf": 16,
+      "seed": 104,
+      "branch": 1.0,
+      "angle": 1.43,
+      "dof": 5.0,
+      "speed": 7.05,
+      "direction": 1.0,
+      "expose": 0.0125,
+      "snow": 0.22,
+      "flakes": 0.78
+    }
+  },
+  "C1": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "The viewer is riding a moving train. A continuous tracking shot out through the train's side window, fixed to the carriage. We travel smoothly forward around a bend. Snowy bushes pass quickly to the right, the riverbank with three reindeer glides slowly rightward, distant mountains barely move. The reindeer turn their heads to watch us pass. The little elf standing on the bottom right window ledge carefully lets go of the white pompom on his red hat and lowers both hands. His scarf flutters in the breeze. Our locomotive ahead puffs a rolling plume of steam. Amber lights ripple on the flowing water. Gentle falling snow. The wooden window frame and brass latch stay perfectly still at the edges of the screen throughout. A cinematic live-action tracking shot on 35mm film, crystal clear details, photoreal snow and fur, natural lighting at blue hour, quiet Nordic Christmas magic.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 48,
+      "start": 0,
+      "end": 80,
+      "crf": 16,
+      "seed": 2096,
+      "branch": 1.0,
+      "angle": 0.92,
+      "dof": 1.75,
+      "speed": 4.73,
+      "direction": 1.0,
+      "expose": 0.016,
+      "snow": 0.63,
+      "flakes": 0.96
+    }
+  },
+  "C2": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "A very slow dolly left. The entire landscape drifts gently toward the right side of the screen. Through a fixed window, the snow covered Christmas tree on the right edge glides away to the right, out of view. Small snow-covered pines enter from the left and slide towards the right in the lower quarter of the window. The moon and the little row of three warmly lit cabins across the fjord stay in place. Silver and golden reflections shimmer on tiny moving ripples. Snowflakes drift down. The brass latch, paper star and window frame are still throughout. One continuous quiet tracking shot. A cinematic live-action tracking shot on 35mm film, crystal clear details, photoreal snow and fur, natural lighting at blue hour, quiet Nordic Christmas magic.",
+      "seed": 21938847
+    },
+    "finish": {
+      "fps": 32,
+      "samples": 96,
+      "start": 0,
+      "end": 80,
+      "crf": 16,
+      "seed": 104,
+      "branch": 1.0,
+      "angle": 1.43,
+      "dof": 3.72,
+      "speed": 7.05,
+      "direction": 1.0,
+      "expose": 0.016,
+      "snow": 0.37,
+      "flakes": 0.95
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "runtime": {
+    "engine": "https://github.com/Comfy-Org/ComfyUI",
+    "revision": "e9046258e6b3b08f4b22e7b1cd6c99dca31b6d69",
+    "python": "3.12.13",
+    "torch": "2.10.0+cu130",
+    "transformers": "5.8.1",
+    "moderngl": "5.13.0",
+    "av": "19.1.0",
+    "opencv-python-headless": "5.1.0.95",
+    "numpy": "2.5.4",
+    "ffmpeg": "9.0.2"
+  },
+  "files": {
+    "models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+      "bytes": 14294742832,
+      "sha256": "6122e79d55e0f235698d11d657f3b196c5273c830da00b2b013c5a048d5e6a42"
+    },
+    "models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+      "bytes": 14294742832,
+      "sha256": "5471a457b6ac404202a5fbe6c11595a3d5641fc766b00f38763f72303fffc21e"
+    },
+    "models/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+      "bytes": 1226977424,
+      "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e"
+    },
+    "models/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+      "bytes": 1226977424,
+      "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9"
+    },
+    "models/umt5_xxl_fp8_e4m3fn_scaled.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "bytes": 6735906897,
+      "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68"
+    },
+    "models/wan_2.1_vae.safetensors": {
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan_2.1_vae.safetensors",
+      "bytes": 253815318,
+      "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b"
+    },
+    "models/rife426.pth": {
+      "url": "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/releases/download/models/rife426.pth",
+      "bytes": 24620531,
+      "sha256": "606421fe2148a9fdeca14e58d94dc339e87b87e0ebcc5dec84a50d6f488cfe7b"
+    },
+    "inter/vfi_models/rife/rife_arch.py": {
+      "url": "https://raw.githubusercontent.com/Fannovel16/ComfyUI-Frame-Interpolation/1dc610da0a3785753c8746eea1ffda77db1b2665/vfi_models/rife/rife_arch.py",
+      "bytes": 25796,
+      "sha256": "1cb6a4ef8f38b12cbfc260df4f8656a92e5c89f0e764b8f2339beb411147311c"
+    }
+  }
+}
