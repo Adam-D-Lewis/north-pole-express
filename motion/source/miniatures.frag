@@ -7,6 +7,7 @@ const vec2 sunKey=vec2(.71,.94);
 #endif
 uniform sampler2DShadow moon;
 uniform sampler2D heights,pools;
+uniform vec4 stage;
 uniform vec2 velocity;
 uniform float time;
 in vec3 position, N;
@@ -37,7 +38,7 @@ float reveal(vec2 uv){
 
 // A height field gives soft, local grounding shadows regardless of view.
 float shade(vec2 uv,float h){
-    vec2 scale=1./vec2(672.,340.);
+    vec2 scale=1./stage.zw;
     float occlusion=0.;
     for(int i=0;i<12;i++){
         float r=.24+.029*float(i*i);

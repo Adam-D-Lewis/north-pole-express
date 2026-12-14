@@ -7,7 +7,9 @@ The timetable is in seconds. Only the train moves from one stop to the next.
 """
 
 import random
+import subprocess
 from math import cos, sin
+from time import monotonic
 
 import numpy as np
 from bank import vec
@@ -30,7 +32,7 @@ from miniatures import (
     spruce,
     tall_fir,
 )
-from window_seat import VX
+from window_seat import FPS, VX
 
 SECONDS = 60
 SPAN_CENTER = (-213, 110)
@@ -530,20 +532,65 @@ def design(edition="B20"):
     return world
 
 
+def encode_section(ff, ride, file, frames, start):
+    """Cache only complete, lossless sections. Keep absolute frame indices."""
+    partial = file.with_suffix(".part.mkv")
+    cmd = [
+        ff,
+        "-nostdin",
+        "-y",
+        "-v",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pixel_format",
+        "rgb24",
+        "-video_size",
+        f"{ride.w}x{ride.h}",
+        "-framerate",
+        str(FPS),
+        "-i",
+        "-",
+        "-c:v",
+        "libx264rgb",
+        "-crf",
+        "0",
+        "-preset",
+        "ultrafast",
+        "-g",
+        "96",
+        "-threads",
+        "6",
+        str(partial),
+    ]
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
+        try:
+            for n in frames:
+                proc.stdin.write(ride.render(n))
+                if (n + 1) % 96 == 0:
+                    print(
+                        f"{(n + 1) / FPS:.0f}s of picture at {monotonic() - start:.1f}s elapsed",
+                        flush=True,
+                    )
+        finally:
+            proc.stdin.close()
+        if proc.wait():
+            raise RuntimeError("Section encode failed")
+    partial.replace(file)
+
+
 def render():
     import argparse
     import hashlib
     import os
     import shutil
-    import subprocess
     from pathlib import Path
     from runpy import run_path
     from tempfile import TemporaryDirectory
-    from time import monotonic
 
     from herd import TAKE, Herd
     from journey import Ride
-    from window_seat import FPS, ROOT, SOURCE, VIEWS
+    from window_seat import ROOT, SOURCE, VIEWS
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -594,49 +641,7 @@ def render():
             ride = Ride(
                 design(args.view), args.width, args.samples, SECONDS, Herd, args.view
             )
-        partial = file.with_suffix(".part.mkv")
-        cmd = [
-            ff,
-            "-nostdin",
-            "-y",
-            "-v",
-            "error",
-            "-f",
-            "rawvideo",
-            "-pixel_format",
-            "rgb24",
-            "-video_size",
-            f"{ride.w}x{ride.h}",
-            "-framerate",
-            str(FPS),
-            "-i",
-            "-",
-            "-c:v",
-            "libx264rgb",
-            "-crf",
-            "0",
-            "-preset",
-            "ultrafast",
-            "-g",
-            "96",
-            "-threads",
-            "6",
-            str(partial),
-        ]
-        with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
-            try:
-                for n in frames:
-                    proc.stdin.write(ride.render(n))
-                    if (n + 1) % 96 == 0:
-                        print(
-                            f"{(n + 1) / FPS:.0f}s of picture at {monotonic() - start:.1f}s elapsed",
-                            flush=True,
-                        )
-            finally:
-                proc.stdin.close()
-            if proc.wait():
-                raise RuntimeError("Section encode failed")
-        partial.replace(file)
+        encode_section(ff, ride, file, frames, start)
 
     with TemporaryDirectory(prefix=".quiet-", dir=dst.parent) as temp:
         scratch = Path(temp)

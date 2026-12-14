@@ -17,6 +17,14 @@ The 48 kHz stereo mix fades in over 0.36 seconds and out over 0.8 seconds. These
 
 The [B23 latch test](../North%20Pole%20Express.md#b23--the-brass-latch) adds an original synthesized brass rattle to this mix. It uses the same field recording and credit.
 
+### B24 at Nervatnet
+
+The [90-second ride](../North%20Pole%20Express.md#b24--nervatnet) uses one continuous stretch of the wheel recording. The overlapping end of the one-minute sketch is disabled. The mix opens up a second time as the lantern landing comes into view. Eight wheel events drive the carriage. Only the strike at 15.945 s moves the latch. The three brass contacts follow at 15.976, 16.030 and 16.066 s. The joint under the herd stays quiet at the window.
+
+[The renderer](../motion/source/onward.py) calls `quiet.render(path, onward=True)` for the wheel track, calculates the carriage motion and then adds [the brass](source/latch.py). Keep that order for remixes. Both ends of this review fade once. There is no fade at the one-minute mark.
+
+The encoded review measures −25.3 LUFS integrated and −9.5 dBTP. The latch peaks in the picture at 15.958 s and touches down audibly one frame later. Ten checks against the stereo master, including the crossing at 60 s, found no sample offset.
+
 ## Field recording
 
 Ural-66 recorded [Стук колёс поезда (Knocking wheels of train)](https://commons.wikimedia.org/wiki/File:Стук_колёс_поезда.ogg) in a railway carriage on 13 November 2014. Wikimedia Commons lists the recording under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The source file was retrieved on 14 December 2026 UTC. Its SHA-256 digest is `3319448a22e30ee1ca36a4c5ef98e14e062077b1c985ce166e80ebf6a0df30b5`.

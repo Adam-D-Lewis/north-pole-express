@@ -42,12 +42,20 @@ def camera(height, pitch, roll):
     return m
 
 
-def frames_for(track, first, count, width):
-    joints = run_path(str(ROOT / "sound/source/quiet.py"))["render"](track)
+def frames_for(track, first, count, width, *, onward=False):
+    joints = run_path(str(ROOT / "sound/source/quiet.py"))["render"](
+        track, onward=onward
+    )
     data, rate = sf.read(track)
-    if rate != 48000 or len(data) != SECONDS * rate:
-        raise ValueError("Expected the complete quiet minute")
+    if rate != 48000 or data.shape != ((90 if onward else SECONDS) * rate, 2):
+        raise ValueError("Expected the complete stereo carriage recording")
     _, eyes, fabric = responses(data, joints)
+    if onward:
+        # Only the wheels drive the suspension. Mix the close brass afterwards.
+        run_path(str(ROOT / "sound/source/latch.py"))["add_latches"](data, joints)
+        if not np.isfinite(data).all() or np.max(np.abs(data)) > 0.75:
+            raise ValueError("Check the carriage mix before encoding")
+        sf.write(track, data, rate, subtype="PCM_24")
     frames = np.arange(first, first + count)
     # The hinge can move appreciably even within the half-frame shutter.
     times = frames[:, None] / FPS + SHUTTER * (np.arange(5) - 2) / 5
@@ -95,6 +103,8 @@ def render_fabric(cache, poses, engine, cpu):
 class Cabin:
     """Keep just the two fabric exposures surrounding the requested time."""
 
+    reduction = 1
+
     def __init__(self, first, keys, eyes, brass, folder):
         self.first = first
         self.keys = keys
@@ -104,11 +114,22 @@ class Cabin:
         self.loaded = {}
 
     def install(self, ctx, view):
-        self.textures = [
-            texture(ctx, (320 * SCALE, 544 * SCALE), 4, "f1") for _ in range(2)
-        ]
+        size = (320 * SCALE // self.reduction, 544 * SCALE // self.reduction)
+        self.textures = [texture(ctx, size, 4, "f1") for _ in range(2)]
         view["drapeA"].value = 14
         view["drapeB"].value = 15
+
+    def pixels(self, j):
+        with av.open(str(self.folder / f"{j:05}.png")) as stream:
+            frame = next(stream.decode(video=0))
+            rgba = frame.to_ndarray(format="rgba")
+        if rgba.shape[:2] != (544 * SCALE, 320 * SCALE):
+            raise ValueError("Unexpected Cycles crop")
+        # Premultiply before filtering across loose yarn and the jamb.
+        rgba[:, :, :3] = (
+            (rgba[:, :, :3].astype("u2") * rgba[:, :, 3:] + 127) // 255
+        ).astype("u1")
+        return rgba
 
     def expose(self, ride, n):
         i = n - self.first
@@ -131,22 +152,24 @@ class Cabin:
         for j, unit in [(a, 14), (k, 15)]:
             if j not in self.loaded:
                 tex = next(t for t in self.textures if t not in self.loaded.values())
-                with av.open(str(self.folder / f"{j:05}.png")) as stream:
-                    frame = next(stream.decode(video=0))
-                    rgba = frame.to_ndarray(format="rgba")
-                if rgba.shape[:2] != (544 * SCALE, 320 * SCALE):
-                    raise ValueError("Unexpected Cycles crop")
-                # Premultiply before filtering across loose yarn and the jamb.
-                rgba[:, :, :3] = (
-                    (rgba[:, :, :3].astype("u2") * rgba[:, :, 3:] + 127) // 255
-                ).astype("u1")
-                tex.write(rgba.tobytes())
+                tex.write(self.pixels(j).tobytes())
                 tex.build_mipmaps()
                 self.loaded[j] = tex
             self.loaded[j].use(unit)
 
 
-def film(ff, source, track, output, start, duration):
+def film(
+    ff,
+    source,
+    track,
+    output,
+    start,
+    duration,
+    *,
+    title="A little sway",
+    credits="",
+    complete_mix=False,
+):
     fades = (
         f"atrim=start={start}:duration={duration},asetpts=PTS-STARTPTS,"
         f"afade=t=in:st=0:d=0.35,afade=t=out:st={duration - 0.8}:d=0.8"
@@ -163,6 +186,7 @@ def film(ff, source, track, output, start, duration):
             "-nostdin",
             "-v",
             "error",
+            *(["-f", "concat"] if source.suffix == ".ffconcat" else []),
             "-i",
             str(source),
             "-i",
@@ -173,8 +197,7 @@ def film(ff, source, track, output, start, duration):
             "1:a",
             "-vf",
             video,
-            "-af",
-            fades,
+            *([] if complete_mix else ["-af", fades]),
             "-r",
             str(FPS),
             "-c:v",
@@ -204,9 +227,10 @@ def film(ff, source, track, output, start, duration):
             "-movflags",
             "+faststart",
             "-metadata",
-            "title=North Pole Express | A little sway",
+            f"title=North Pole Express | {title}",
             "-metadata",
-            "comment=Train wheels recorded by Ural-66, CC0. Edited and mixed for North Pole Express.",
+            "comment=Train wheels recorded by Ural-66, CC0. Edited and mixed for North Pole Express."
+            + credits,
             str(output),
         ],
         check=True,

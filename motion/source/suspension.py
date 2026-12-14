@@ -99,7 +99,7 @@ def responses(sound, joints):
 
     # Short sections with a little hunting, interspersed with quiet running.
     sway = np.full_like(t, 0.12)
-    for x, w in [
+    stretches = [
         (3.1, 1.76),
         (9.18, 1.82),
         (13.28, 0.91),
@@ -110,7 +110,10 @@ def responses(sound, joints):
         (39.8, 2.18),
         (47.7, 1.21),
         (54.61, 1.72),
-    ]:
+    ]
+    if len(t) > 60 * RATE:
+        stretches.extend([(61.7, 1.8), (69.2, 1.1), (76.4, 2.1), (83.7, 1.46)])
+    for x, w in stretches:
         sway += 0.8 * bell(x, w)
     along = sway * (0.060 * roll + 0.025 * rough)
     across = sway * (0.11 * roll + 0.03 * rough)
@@ -151,21 +154,26 @@ def responses(sound, joints):
     return t, eye, np.stack([fabric(drive, i) for i in (False, True)], axis=1)
 
 
+def projected_fabric(fabric_motion, width):
+    """Estimate travel of the cap, fringe tip and hem in frame pixels."""
+    a, b, c, d, x, z, twist = np.moveaxis(fabric_motion, -1, 0)
+    measures = np.stack(
+        [a * 76, b * 76, 76 * a + 109 * c, 76 * b + 109 * d, x, z, twist * 94], axis=-1
+    )
+    return measures.reshape(len(a), -1) * (width / 1672)
+
+
 def poses_and_keys(fabric_motion, width):
     """Sample in screen space, keeping one pose per exposure near a bump.
 
     Between slow poses only the coverage of a fraction of a pixel changes.
     Limit both that distance and the interpolation error of the controller.
     """
-    a, b, c, d, x, z, twist = np.moveaxis(fabric_motion, -1, 0)
-    measures = np.stack(
-        [a * 76, b * 76, 76 * a + 109 * c, 76 * b + 109 * d, x, z, twist * 94], axis=-1
-    )
-    measures = measures.reshape(len(a), -1) * (width / 1672)
+    measures = projected_fabric(fabric_motion, width)
     keys = [0]
-    while keys[-1] + 1 < len(a):
+    while keys[-1] + 1 < len(measures):
         i = keys[-1]
-        for k in range(min(i + 10, len(a) - 1), i, -1):
+        for k in range(min(i + 10, len(measures) - 1), i, -1):
             if k == i + 1:
                 break
             line = measures[i : k + 1]

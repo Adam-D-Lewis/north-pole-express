@@ -321,8 +321,14 @@ def foyer(y):
         )
 
 
-def release(moving, output_dir):
-    seconds = 66 if moving else 60
+def release(moving, output_dir, *, continuous_seconds=None):
+    """Keep one unbroken take for a longer ride, or make the original sketches."""
+    if continuous_seconds is not None:
+        if not moving or not 30 <= continuous_seconds <= 260:
+            raise ValueError("Choose 30–260 seconds of the moving carriage recording")
+        seconds = continuous_seconds
+    else:
+        seconds = 66 if moving else 60
     y = bed(seconds, moving)
     if not moving:
         foyer(y)
@@ -350,7 +356,7 @@ def release(moving, output_dir):
             )
         o *= vol[:, None]
         o *= ((0.15 + 0.85 * smooth(t, 0.0, 1.12)) * (1 - smooth(t, 57.1, 60)))[:, None]
-    else:
+    elif continuous_seconds is None:
         # Equal power overlap at matching rail joints to keep the long interior ambience seamless.
         targ = round(rate * 60)
         ramp = np.linspace(0, np.pi / 2, len(o) - targ)[:, None]

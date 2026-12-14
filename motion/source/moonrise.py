@@ -139,7 +139,7 @@ RIDGES = (
 )
 
 
-def ridge(layer, depth, peaks):
+def ridge(layer, depth, peaks, *, at=21):
     """A soft surface with its own crown, cap depth, seam and foothills.
 
     The mesh coordinates are in metres. The fabric coordinates are in stitch
@@ -181,7 +181,7 @@ def ridge(layer, depth, peaks):
     height = rise * (1 - q**1.18) - 25 * q
     thickness = 10 * variation(108) + np.sin(q * 2.87) * fold * 0.54 - q * 87
     z = depth + thickness * unit
-    p = np.stack((across * unit - VX * 21, height * unit, z + VZ * 21), -1)
+    p = np.stack((across * unit - VX * at, height * unit, z + VZ * at), -1)
     d = rise - height
     # Smooth the normals at the scale of the felt. Keep irregularities in
     # the silhouette and light the actual raised crests.
@@ -240,7 +240,7 @@ def colour_texture(ctx, image):
 class Evening:
     """The mountains cover only the lower half of a separate evening sky."""
 
-    def __init__(self, ctx, width, view):
+    def __init__(self, ctx, width, view, *, ridges=None, at=21):
         self.ctx = ctx
         # Retain the pilot's cloud shapes and stars even on a higher resolution
         # render. The old camera roll and pitch belong to the station shot.
@@ -271,8 +271,8 @@ class Evening:
         )
         hills["ride"].value = (VX, -VZ)
         self.meshes = []
-        for i, (distance, peaks) in enumerate(RIDGES):
-            vertices, indices = ridge(i, distance, peaks)
+        for i, (distance, peaks) in enumerate(RIDGES if ridges is None else ridges):
+            vertices, indices = ridge(i, distance, peaks, at=at)
             if i == 4:
                 trees = tree_line(vertices)
             self.meshes.append(

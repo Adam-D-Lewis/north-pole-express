@@ -2,6 +2,10 @@
 
 A three-hour Christmas train ride in development. From a window seat, we watch a miniature winter landscape pass by. Pip, an elf made of frost, draws animals on the glass. Later we spot them outside along the route.
 
+**Plan the ride** · Open [The night run](route/index.html) locally to follow the three-hour clock, compare both sides of the railway and jump to [Pip’s five visits](North%20Pole%20Express.md#pips-five-visits). The terrain study ends at Bodø. [Open story and production decisions](North%20Pole%20Express.md#what-still-needs-designing)
+
+**For review** · [B24 — Nervatnet](motion/B24-nervatnet.mp4) runs 90 seconds at 48 fps. Listen for the latch at 0:16, watch the reindeer at 0:53 and follow the shore around to the sled at 1:18. [Shot notes](North%20Pole%20Express.md#b24--nervatnet)
+
 **Current reference** · [B23 — The brass latch](motion/B23-the-brass-latch.mp4) combines the approved window, carriage movement and sound. Listen for a little rattle at 0:04 as the latch drops back into place. [Sound notes and rebuild instructions](North%20Pole%20Express.md#b23--the-brass-latch)
 
 The videos and interactive style comparison use Git LFS. In a fresh clone with Git LFS available, run `git lfs install --local` and `git lfs pull` before playing or rebuilding shots. Keep model downloads and temporary renders outside the project folder.
@@ -23,10 +27,11 @@ Watch [B18 — Four calf takes](motion/B18-calf-comparison.mp4) at normal speed 
 | What you want to do | Where to start |
 | --- | --- |
 | Follow the film | [Story](North%20Pole%20Express.md#the-window-that-knows-the-way) · [Route and timing](North%20Pole%20Express.md#the-night-run) · [Conductor script](North%20Pole%20Express.md#the-conductor) |
+| Scout a view | [Interactive map](route/index.html) · [Right-hand window](North%20Pole%20Express.md#what-our-seat-can-see) · [Terrain sources and credits](North%20Pole%20Express.md#route-data-and-credits) · [Survey builder](route/source/survey.py) |
 | Plan the next shot | [Production defaults](North%20Pole%20Express.md#start-here-before-making-a-shot) · [Review history](North%20Pole%20Express.md#test-notes-for-production) · [Rendering plan](North%20Pole%20Express.md#how-we-would-make-it) |
 | Explore new techniques | [Animation guidance](docs/animation.md) · [External model pricing](docs/model-pricing.md) |
 | Check the look | [Concept stills](mockups/) · [Image prompts](mockups/Prompts.md) · [B1 miniature style](motion/B1-handcrafted-miniature.mp4) · [B14 window framing](mockups/B14-vertical-curtain.png) |
-| Work on motion | [Clips](motion/) · [Raw Wan takes](motion/wan/) · [Source](motion/source/) · [B20 and B21 route](motion/source/winter_line.py) · [Window studies](motion/source/window_seat.py) · [Shot settings](motion/source/shots.json) · [Rebuilding a shot](North%20Pole%20Express.md#how-to-reuse-a-performance) |
+| Work on motion | [Clips](motion/) · [Raw Wan takes](motion/wan/) · [Source](motion/source/) · [B20 and B21 route](motion/source/winter_line.py) · [B24 landing](motion/source/nervatnet.py) · [Window studies](motion/source/window_seat.py) · [Shot settings](motion/source/shots.json) · [Rebuilding a shot](North%20Pole%20Express.md#how-to-reuse-a-performance) |
 | Work on sound | [Sound folder](sound/) · [Opening](sound/opening.mp3) · [Steady ride](sound/travel.mp3) · [Recording, credits and mixing](sound/Source.md) · [Printable conductor cues](Conductor.pdf) |
 
 ## Working with Codex

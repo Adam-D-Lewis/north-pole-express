@@ -27,15 +27,16 @@ class Joint(NamedTuple):
 LATCH = ((0.031, 0.012), (0.085, 0.006), (0.121, 0.0026))
 
 
-def render(path):
+def render(path, *, onward=False):
     """Write the stereo master and return its cues for the carriage animation."""
     kit = run_path(str(Path(__file__).with_name("mix.py")))
     # Use the uncompressed version of the steady ride and its original
     # recording. A fresh kit keeps the result independent of other renders.
     with TemporaryDirectory() as directory:
-        kit["release"](True, Path(directory))
+        kit["release"](True, Path(directory), continuous_seconds=90 if onward else None)
         y, rate = sf.read(Path(directory) / "travel.wav")
-    assert rate == 48000 and y.shape == (60 * rate, 2)
+    seconds = 90 if onward else 60
+    assert rate == 48000 and y.shape == (seconds * rate, 2)
     t = np.arange(len(y)) / rate
     smooth = kit["smooth"]
     add = kit["add"]
@@ -48,6 +49,8 @@ def render(path):
     # Very small air changes at the lip of the inlet. A slight lift in the
     # side channel and rolled-off reflections when we are alongside the firs.
     water = smooth(t, 9.7, 16.2) * (1 - smooth(t, 40.1, 47.6))
+    if onward:
+        water += smooth(t, 62.7, 69.6) * (1 - smooth(t, 83.5, 89.7))
     trees = 1 - water
     mono = y.mean(axis=1)
     bright = band(mono, 825, 3300)
@@ -68,14 +71,17 @@ def render(path):
     # five milliseconds. No extra rhythmic regularity over the source sound.
     level = gaussian_filter1d(np.std(bright.reshape(-1, 240), axis=1), 0.87)
     joints = []
-    for target, pan, volume in [
+    targets = [
         (5.17, -0.6, 0.024),
         (15.94, 0.54, 0.038),
         (31.51, 0.78, 0.027),
         (41.32, -0.61, 0.030),
         (47.66, 0.51, 0.037),
         (56.91, -0.59, 0.025),
-    ]:
+    ]
+    if onward:
+        targets.extend([(68.55, 0.46, 0.026), (83.21, -0.62, 0.029)])
+    for target, pan, volume in targets:
         i = round(target * 200)
         hit = (i - 47 + np.argmax(level[i - 47 : i + 47])) / 200
         key = rng.uniform(0.89, 1.12)
@@ -96,7 +102,8 @@ def render(path):
             0.024,
         )
         # Use the same clock for the brass on the sill and its diminishing taps.
-        taps = LATCH if target in (15.94, 47.66) else ()
+        # Leave the later joint under the grazing scene to the wood alone.
+        taps = LATCH if target == 15.94 or (target == 47.66 and not onward) else ()
         joints.append(
             Joint(float(hit), pan, volume, tuple(float(hit + dt) for dt, _ in taps))
         )
@@ -128,7 +135,7 @@ def render(path):
                 )
     # Broad early reflections, with no final limiter pumping on wheel pairs.
     y *= 0.96
-    y *= (smooth(t, 0, 0.36) * (1.0 - smooth(t, 59.2, 60.0)))[:, None]
+    y *= (smooth(t, 0, 0.36) * (1.0 - smooth(t, seconds - 0.8, seconds)))[:, None]
     if not np.isfinite(y).all() or np.max(np.abs(y)) > 0.75:
         raise ValueError("Check the carriage mix before encoding")
     sf.write(path, y, rate, subtype="PCM_24")

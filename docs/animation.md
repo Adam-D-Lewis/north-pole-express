@@ -26,7 +26,7 @@ For the long ride, [Cozy Ambience World’s three-hour workflow](https://www.you
 
 ## Prompting a new performance
 
-Reuse the character image selected for the shot and repeat the few details that define it, following [OpenAI’s character reference example](https://developers.openai.com/api/docs/guides/image-prompting#keep-a-character-consistent). For Pip those are the folded beanie, one red pom-pom, single scarf tail and boots joined to his trousers. Change one pose at a time.
+Reuse the character image selected for the shot and repeat the few details that define it, following [OpenAI’s character reference example](https://developers.openai.com/api/docs/guides/image-prompting#keep-a-character-consistent). For Pip, keep the folded beanie, single scarf tail and boots joined to his trousers. Match the pom-pom to [his place in the story](../North%20Pole%20Express.md#pips-five-visits). The original red one goes missing for most of the ride. Change one pose at a time.
 
 For motion, [Alibaba’s Wan guide](https://www.alibabacloud.com/help/en/model-studio/text-to-video-prompt) puts the action and camera direction first. [OpenAI’s archived video prompting guide](https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide) suggests breaking one action into timed beats. Try this with the same standing calf image on each model.
 

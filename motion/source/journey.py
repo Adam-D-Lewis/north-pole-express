@@ -102,12 +102,12 @@ def program_source(name, edition="B20"):
     return src.replace("#version 430 core", defines)
 
 
-def lamp_pools(lamps):
+def lamp_pools(lamps, extent=672):
     """Soft pools of light, evaluated in the same atlas as the cast shadows."""
-    size = (4032, 2040)
+    size = (extent * 6, 2040)
     a = np.zeros((*size[::-1], 2), "f4")
     for x, y, z, w, lum in lamps:
-        u = (x + 490) * 6
+        u = (x + extent - 182) * 6
         v = (z + 24) * 6
         sigma = w * 6 * 0.64
         x0, x1 = max(0, int(u - 4 * sigma)), min(size[0], int(u + 4 * sigma))
@@ -127,7 +127,17 @@ def texture(c, size, channels=4, kind="f2", data=None):
 
 class Ride:
     def __init__(
-        self, world, width, samples, seconds, cast=None, edition="B20", cabin=None
+        self,
+        world,
+        width,
+        samples,
+        seconds,
+        cast=None,
+        edition="B20",
+        cabin=None,
+        *,
+        ridges=None,
+        extent=672,
     ):
         self.cabin = cabin
         if (edition == "B22") != (cabin is not None):
@@ -164,6 +174,7 @@ class Ride:
         p["moon"].value = 7
         p["heights"].value = 8
         p["pools"].value = 9
+        p["stage"].value = (extent - 182, 24, extent, 340)
         if edition in ("B21", "B22"):
             from moonrise import KEY
 
@@ -193,8 +204,8 @@ class Ride:
                 )
             self.batches.append((tile, obj, count))
         self.batches.sort(key=lambda a: a[0].z0)
-        self.moon = c.depth_texture((13440, 6800))
-        self.heights = c.depth_texture((5376, 2720))
+        self.moon = c.depth_texture((extent * 20, 6800))
+        self.heights = c.depth_texture((extent * 8, 2720))
         self.heights.compare_func = ""
         self.moon.compare_func = "<="
         for i, tex in enumerate((self.moon, self.heights)):
@@ -208,7 +219,7 @@ class Ride:
             fb.release()
         self.moon.use(7)
         self.heights.use(8)
-        shape, lit = lamp_pools(world.pools)
+        shape, lit = lamp_pools(world.pools, extent)
         self.pool = texture(c, shape, 2, "f4", lit)
         self.pool.use(9)
         self.smoke = c.program(vertex_shader=PLUME, fragment_shader=WISPS)
@@ -276,7 +287,15 @@ class Ride:
         if edition in ("B21", "B22"):
             from moonrise import Evening
 
-            self.evening = Evening(c, self.w, self.view)
+            # A surveyed skyline belongs to the midpoint of the passage.
+            # The original quay illustration lines up at 21 s in B21.
+            self.evening = Evening(
+                c,
+                self.w,
+                self.view,
+                ridges=ridges,
+                at=seconds / 2 if ridges is not None else 21,
+            )
         if self.cabin is not None:
             self.cabin.install(c, self.view)
         self.quad = c.vertex_array(self.view, [])

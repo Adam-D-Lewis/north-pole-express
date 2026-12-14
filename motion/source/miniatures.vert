@@ -25,7 +25,8 @@ out vec3 lightSpace;
 out vec2 overhead;
 flat out vec2 pigment;
 
-vec2 atlas(vec2 p) { return (p+vec2(490.,24.))/vec2(672.,340.); }
+uniform vec4 stage;
+vec2 atlas(vec2 p) { return (p+stage.xy)/stage.zw; }
 
 void main() {
     pigment=instance.zw;

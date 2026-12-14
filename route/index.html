@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>The night run · North Pole Express</title>
+    <link rel="stylesheet" href="night.css" />
+    <script defer src="survey.js"></script>
+    <script defer src="night.js"></script>
+    <script defer src="curve.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg
+            viewBox="0 0 80 54"
+            height="48"
+            width="71"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 45h78M9 45l9-10h48l6 6H66M12 14h23l-3 3v16H15V17zM18 21h4v7h-4zm8 0h3v7h-3zM33 22h27a5 5 0 0 1 5 5v7H33M44 22v-4h6v4m4-2L51 9h11l-2 11M52 12h9M68 25h4v6h-4zM41 23v10M56 23v10M34 39h13M10 31h5M5 50h66"
+            />
+            <circle cx="25" cy="38" r="7" fill="#0e202a" />
+            <circle cx="25" cy="38" r="2" />
+            <circle cx="40" cy="38" r="7" fill="#0e202a" />
+            <circle cx="40" cy="38" r="2" />
+            <circle cx="56" cy="40" r="5" fill="#0e202a" />
+            <path d="M25 38h15M56 5C51-2 49 4 46 3c-4-2-7-2-10 2M31 5h-2M24 7h-3" />
+          </svg>
+          <div>
+            <div class="smallcap">North Pole Express</div>
+            <h1>The night run</h1>
+          </div>
+        </div>
+        <div class="headnote">Route &amp; elevation study<br />Proposed film clock</div>
+        <button type="button" id="landing" title="Select the B24 stretch on the map">Find B24</button>
+        <a class="watch" href="../motion/B24-nervatnet.mp4"
+          ><svg aria-hidden="true" fill="currentColor" width="13" height="14" viewBox="0 0 13 14">
+            <path d="M1 1L12 7 1 13Z" />
+          </svg>
+          Watch B24 <b>1:30</b></a
+        >
+      </header>
+      <noscript
+        >The route study needs JavaScript. The story and schedule are in
+        <a href="../North%20Pole%20Express.md">the production guide</a>.</noscript
+      >
+      <div class="folio">
+        <section class="map-panel" aria-label="Railway and proposed northern route">
+          <canvas id="map" role="img" aria-label="Route from Mo i Rana to Bodø"></canvas>
+          <div class="maptop">
+            <span class="smallcap" id="region">Nordland</span>
+            <button type="button" id="extent">Whole journey</button>
+          </div>
+          <div class="mapbottom"><span id="mapkey"></span><span id="mapscale"></span></div>
+        </section>
+        <section class="focus" aria-label="Selected view">
+          <div id="episode" class="smallcap"></div>
+          <h2 id="place"></h2>
+          <p id="notes"></p>
+          <div class="sketch">
+            <canvas
+              id="view"
+              role="img"
+              aria-label="Approximate terrain through the right window"
+            ></canvas>
+            <div class="legend">
+              <span id="bearing"></span><button id="side" type="button">Look left</button
+              ><span id="distance"></span>
+            </div>
+          </div>
+          <div class="sectiontitle">
+            <h3 id="measure">Ground near the railway</h3>
+            <span id="height"></span>
+          </div>
+          <div id="profile">
+            <canvas id="chart" role="img" aria-label="Ground profile along the railway"></canvas>
+          </div>
+          <p class="hint" id="hint"></p>
+        </section>
+        <section class="clock" aria-label="Film timeline">
+          <div class="bar">
+            <button
+              id="play"
+              type="button"
+              title="Play the route at one minute per second"
+              aria-label="Play route at 60 times normal speed"
+            >
+              <svg width="19" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path d="M5 3L17 10 5 17Z" />
+              </svg>
+            </button>
+            <output id="stamp" for="scrub">00:57:15</output>
+            <div id="rail">
+              <div id="ticks"></div>
+              <input
+                type="range"
+                min="0"
+                max="10800"
+                step="1"
+                value="3435"
+                id="scrub"
+                aria-label="Time in the film"
+              />
+            </div>
+            <span class="end">03:00:00</span>
+          </div>
+          <nav id="chapters" aria-label="Jump to a chapter"></nav>
+        </section>
+      </div>
+      <section class="pip" aria-labelledby="piphead">
+        <div class="sectiontitle">
+          <h3 id="piphead">Pip’s five visits</h3>
+          <span id="visittime"></span>
+        </div>
+        <nav id="visits" aria-label="Show Pip’s performance on the map"></nav>
+      </section>
+      <details id="curve">
+        <summary>Bodø <span>·</span> Test the view of the train ahead</summary>
+        <div class="curve-section">
+          <div class="sectiontitle">
+            <h3>Pip’s silver curve</h3>
+            <button id="locate" type="button">Go to Pip’s third visit</button>
+          </div>
+          <p>
+            Try three bends from the same seat. The amber fan shows the clear part of the right window.
+            The engine and coaches all follow one track. The miniature proportions are provisional.
+          </p>
+          <div class="diagram">
+            <div>
+              <canvas id="overhead" role="img" aria-label="Plan of the curve and the train"></canvas
+              ><span>From above</span>
+            </div>
+            <div>
+              <canvas
+                id="projection"
+                role="img"
+                aria-label="Projected position of the engine in the window"
+              ></canvas
+              ><span>Window projection</span>
+            </div>
+          </div>
+          <div class="sweep">
+            <button id="trial" type="button">Play 20 s</button>
+            <label for="along">Pass time</label>
+            <input id="along" type="range" min="0" max="20" value="7" step="0.01" />
+            <output id="seconds" for="along">7.0 s</output>
+            <label for="radius">Radius</label>
+            <select id="radius">
+              <option value="95">95 m</option>
+              <option value="120">120 m</option>
+              <option value="160">160 m</option>
+            </select>
+          </div>
+          <p id="outcome"></p>
+          <p class="hint">
+            Diagram only. The bend turns 105°. The engine is 234 m ahead of us with 18 m between
+            centres. We travel at 6.18 m/s. The estimate leaves 6% of the frame clear at each edge for
+            the curtains.
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>How to read the route <span>·</span> Data &amp; credits</summary>
+        <div class="credits">
+          <div>
+            <h3>The film clock</h3>
+            <p>
+              Drag the gold marker or choose a chapter or a visit from Pip. Play previews one minute per
+              second. Click a line on the map or the profile to move along it. Use the arrow keys on the
+              slider for individual seconds.
+            </p>
+            <p>
+              The railway follows the real line to Bodø. We compress the valleys and give a few views
+              more time. The dashed route beyond the harbor is imaginary. The steam train and all
+              timings belong to the film.
+            </p>
+            <p>
+              <a href="../North%20Pole%20Express.md#the-night-run"
+                >Production guide and open decisions</a
+              >
+            </p>
+          </div>
+          <div>
+            <h3>Our seat</h3>
+            <p>
+              The amber fan shows the view 83° to the right of the train’s direction, measured over
+              about 200 m. Choose Look left to compare the opposite window. Hatching marks the edge of
+              the Norwegian terrain data. The profile uses railway kilometre references and a 50 m
+              terrain grid. Ground near bridges can be below the train. Gaps indicate covered sections.
+            </p>
+            <p>
+              The skyline sketch samples a coarser 200 m grid out to 25 km, with vertical scale adjusted
+              per view. It omits trees, buildings and earthworks. The B24 miniature uses finer contours
+              from a single eastward view and a fictional shoreline.
+            </p>
+          </div>
+          <div>
+            <h3>Map sources</h3>
+            <p>
+              Contains data under the
+              <a href="https://data.norge.no/nlod/en/1.0"
+                >Norwegian licence for Open Government Data (NLOD 1.0)</a
+              >
+              distributed by Bane NOR SF. We simplified the
+              <a
+                href="https://kartkatalog.geonorge.no/metadata/uuid/c3da3591-cded-4584-a4b1-bc61b7d1f4f2"
+                >railway</a
+              >
+              and added film times.
+            </p>
+            <p>
+              Resampled relief and profiles from
+              <a
+                href="https://kartkatalog.geonorge.no/metadata/uuid/e25d0104-0858-4d06-bba8-d154514c11d2"
+                >DTM 50 – Historisk</a
+              >
+              © Kartverket, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Polar
+              coastline adapted from
+              <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/"
+                >Natural Earth</a
+              >, public domain.
+            </p>
+          </div>
+        </div>
+      </details>
+    </main>
+  </body>
+</html>

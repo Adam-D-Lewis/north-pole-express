@@ -16,7 +16,8 @@ void main(){
     vec3 frost=vec3(.582,.666,.816);
     float flurry=smoothstep(.35,.888,tone+.36*fibre-.18);
     vec3 c=mix(pine,frost,flurry*(.53+.43*seed));
-    c=mix(c,vec3(.21,.292,.43),.264+.0019*max(0.,branch.z-1500.));
+    // At more distant shores the haze must soften, never invert, the needles.
+    c=mix(c,vec3(.21,.292,.43),min(.57,.264+.0019*max(0.,branch.z-1500.)));
     c+=.032*fibre;
     frag=vec4(c,1.);
 }

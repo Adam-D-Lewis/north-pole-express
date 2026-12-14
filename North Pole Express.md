@@ -2,7 +2,7 @@
 
 *A three-hour Christmas journey from a single window seat.*
 
-[Project index](README.md) · [Story](#the-window-that-knows-the-way) · [Route](#the-night-run) · [Conductor](#the-conductor) · [Test notes](#test-notes-for-production)
+[Project index](README.md) · [Story](#the-window-that-knows-the-way) · [Route](#the-night-run) · [Pip](#pips-five-visits) · [Conductor](#the-conductor) · [Test notes](#test-notes-for-production)
 
 ## Start here before making a shot
 
@@ -60,22 +60,68 @@ Keep four-fifths of the frame open to the view. Look a little forward so we can 
 
 ## The night run
 
-Follow the northern stretch of Norway’s Nordland Railway in compressed time. The geography stays recognizable. Only signs, changing trees and mountain silhouettes give away the route. Times are hours and minutes into the film.
+[Open the route and elevation study](route/index.html) · [Jump to Pip’s five visits](#pips-five-visits)
+
+Follow the northern stretch of Norway’s Nordland Railway in compressed time. Let a few signs, the change in forest and the shapes of the mountains give away the route. Keep the map off screen. The chapter times below are hours and minutes into the proposed film.
 
 | Elapsed | Place | What drifts past the window |
 | --- | --- | --- |
-| 00:00 | Mo i Rana | The conductor calls from the platform. As we pull away at blue hour, he comes through for tickets. Pip appears before the first minute is out. |
-| 00:24 | Saltfjellet | Snow replaces the trees. Stone pyramids mark the Arctic Circle. Reindeer lift their heads. Pip makes a replacement pom-pom from snow. He tips his cap and it rolls away. |
+| 00:00 | Mo i Rana | The conductor calls from the platform. As we pull away at blue hour, he comes through for tickets. River glimpses and spruce follow the station lamps. |
+| 00:24 | Saltfjellet | Snow replaces the trees. Stone pyramids mark the Arctic Circle. A reindeer raises its head. Let the light on the open plateau linger before the descent. |
 | 00:49 | Down to the fjords | Pines take the place of spruce. In a short tunnel we see the carriage reflected in the glass. The paper stars have come off their strings and are drifting down the aisle. |
-| 01:13 | Bodø harbor | At the last real station, Pip draws the silver curve. We follow it out across the sea, with the first stars shining beneath the wheels. |
+| 01:13 | Bodø harbor | The last real station. The lamps on the quay give way to the lights of our own train. The first stars shine beneath the wheels. |
 | 01:27 | Lofoten and open water | Red fishing cabins give way to open sea. A whale surfaces beside the train. Long after it dives, a constellation in the same shape swims on beside us. |
-| 01:55 | Svalbard | A frost bear yawns under Pip’s brush. Beyond a glacier, a real cub clambers up onto the ice, settles against its mother and gives exactly the same yawn. |
+| 01:55 | Svalbard | A glacier comes into view. A cub clambers onto the ice and settles against its mother. Leave time to notice their breath. |
 | 02:23 | The lanterns | Warm dots on the horizon turn into a line of lamps. Elves on tall ladders are hanging little lengths of the northern lights between them. Workshop roofs appear. |
-| 02:50 | North Pole station | Santa plucks a red pom-pom from a reindeer’s antler and hands it to Pip. The deer leans in again. Pip clamps both mittens over his hat. The final few minutes settle into lamplight, slow breath and snow. |
-
-Give Pip five brief visits in three hours. Stage the animals far enough away to give a child time to point them out. Leave six quiet minutes at the platform before the picture fades.
+| 02:50 | North Pole station | The train slows into the platform. Santa is waiting with his reindeer. From 02:54 to 03:00 leave six quiet minutes of lamplight, slow breath and snow. |
 
 The [Nordland Railway guide](https://www.visitnorway.com/plan-your-trip/getting-around/by-train/nordland-line/) describes the river, stone markers, reindeer and change of forest. The train beyond Bodø is imaginary. The far north draws on [Lofoten in winter](https://www.visitnorway.com/places-to-go/northern-norway/the-lofoten-islands/winter/) and the [Norwegian Polar Institute’s account of Svalbard bears](https://npolar.no/en/species/polar-bear/).
+
+### Pip’s five visits
+
+The five actions are in the original outline. These exact windows and the handoff through the pane are proposals. They give Pip 1 minute 54 seconds in three hours. A child who missed a visit should still be able to enjoy the next one. The conductor never explains a trick.
+
+| Film time | Place | Action on the glass |
+| --- | --- | --- |
+| 00:00:47–00:01:13 | Mo i Rana | Two taps. Pip clears a patch and spins a snowflake into a calf. It sniffs his mitten, nips the red pom-pom off his hat and trots away. Pip feels his hat, then checks under one boot. |
+| 00:24:18–00:24:34 | Saltfjellet | A reindeer outside lifts its head. Pip pats snow into a replacement pom-pom. He tips his cap to the herd. The little snowball rolls off and he follows it out of sight. |
+| 01:14:38–01:15:02 | Bodø | Pip traces a silver curve from the frost with his mitten. He steps aside. The lit windows of the train ahead pick up the curve as the frost thins away over the water. |
+| 01:55:12–01:55:32 | Svalbard | Pip coaxes a small bear out of a snowflake. It yawns. Pip stifles a yawn of his own and the glass clears. A few seconds later the real cub gives exactly the same yawn. |
+| 02:51:28–02:51:56 | North Pole | Santa lifts the red pom-pom from a reindeer’s antler and holds it against the glass. The wool turns to red frost under his palm. Pip lifts it onto his hat. The deer leans in. Both mittens clamp down. |
+
+**Continuity.** Keep the red pom-pom missing from the first theft until the platform. The second one is white. The [opening rehearsal](sound/opening.mp3) already has taps at 00:00:46.90 and 00:00:47.17. Give the original a single loose curl of red yarn so we can recognize it on the antler. Pip always lives in the frost. The snowflake disappears as it branches into an animal, leaving the chest clear. Start with [B17’s nose and mitten contact](motion/B17-the-little-hop.mp4) and [B19’s reveal](motion/B19-skybound.mp4). The theft, journey out to sea, bear and reunion still need performance tests.
+
+#### The turn at Bodø
+
+[Try the bend in the route study](route/index.html#curve). The projection uses the window renderer’s lens and direction. With an engine 234 m ahead, 18 m between car centres and a 105° right turn, a 95 m bend brings the centre of the engine into the opening for about 13 seconds. Two coach centres also clear the curtain at the best angle. At 120 m the engine has about five seconds alone. At 160 m it stays hidden. Those radii describe the imaginary track over the sea.
+
+For the first moving test, hold our seat steady. Let Pip’s last stroke settle **low on the glass near the forward curtain**. Use the brightest coach windows to pick it up. The view only catches a short stretch at an angle. Check that the returning glints break up in the waves and the far shore turns with the train. The diagram tests sight lines. Car length, radius and the exact path of the magic still need a decision.
+
+### What our seat can see
+
+- **The climb.** From Mo i Rana the ground near the line rises from a few metres above sea level to about 680 m on Saltfjellet. The Arctic Circle visitor centre is on our right going north. Hold the view clear of Pip until the marker passes. At [Lønsdal](https://www.banenor.no/en/traffic-and-travel/railway-stations/-l-/lonsdal/) the published station height is 511 m. The terrain grid there gives about 514 m.
+- **The descent.** The ground drops close to sea level at Rognan. Much of the broad fjord would be across the aisle on the left. Use a reflection or a motivated glance across the carriage for that view. Keep the right window for the opening toward [Nervatnet](https://stadnamn.kartverket.no/fakta/562905) near Finneid.
+- **A place for B24.** Try 00:56:30–00:58:00, between Rognan and Fauske. There are roughly 380 m of open line between [Krykja and Straumnakken](https://orv.banenor.no/strekningsbeskrivelse-for-jernbanenettet/tunneloversikt-og-sarskilte-brannobjekter/banestrekning/nordlandsbanen/). We stretch that glimpse to 556 m of miniature travel, straighten the track and use one eastward view of the mountains. The islands, village, viaduct and landing are invented. No Pip here.
+- **The end of the line.** After Fauske the railway swings west, so the view turns north. A second candidate for open water on the right is near Valnesfjord at 01:02:45. [Bodø](https://www.banenor.no/en/traffic-and-travel/railway-stations/-b-/bodo/) is the last real stop. Keep the rhythm of the wheels going as the train follows Pip’s line. The rest of the route on the map is a drawing.
+
+There are roughly 231 km between the railway references for the two stations. At the preview speed of 6.18 m/s, even 73 minutes of uninterrupted motion covers only 27 km. Preserve landmark order and comfortable speed. Shorten the intervening valleys and use a few stretches of forest, rock cuts or tunnels to bridge changes of place. There is no need to run the foreground past the window eight times faster.
+
+### What still needs designing
+
+1. **Choose the views.** Use the route study to select a short list of bends, river openings, tunnel reflections and station approaches. Verify the close view with references before building. A 50 m terrain grid misses trees, buildings, embankments and bridges. Decide whether an occasional glance into the aisle earns the extra carriage work.
+2. **Prove the two story tricks.** Try the pom-pom theft in the approved window and the curve out of Bodø. For the bend, put every car on the same track and use its actual reflection. Check that the train ahead takes over Pip’s line from a believable angle. These tests decide how the opening and the crossing work.
+3. **Plan the changes across the night.** Carry one sky clock and a consistent light direction through turns. Set where blue hour fades, snow thins and aurora builds. Reserve the brightest green for the lanterns. Match the sound of the wheels to cuts, stops and open water. Leave space around the five conductor cues.
+4. **Prove a long stretch.** After the shoreline review, build a ten-minute passage with two different environments and an uninterrupted sound bed. Check for repeated silhouettes, lamps, wheel knocks and weather. Measure time and storage for forest, open water and a busy station at delivery quality before committing to a full render.
+
+### Route data and credits
+
+The [offline study](route/index.html) pairs the proposed film clock with a sampled railway line. The ground profile has gaps at covered sections. These are terrain estimates and the timing is editorial. The right-window sketch uses a coarser grid than the five ridges in B24.
+
+- Contains data under the [Norwegian licence for Open Government Data (NLOD 1.0)](https://data.norge.no/nlod/en/1.0) distributed by Bane NOR SF. We sampled and simplified [Jernbane – Banenettverk](https://kartkatalog.geonorge.no/metadata/uuid/c3da3591-cded-4584-a4b1-bc61b7d1f4f2), Nordland, updated 6 March 2025, and assigned fictional film times.
+- Terrain adapted from [DTM 50 – Historisk](https://kartkatalog.geonorge.no/metadata/uuid/e25d0104-0858-4d06-bba8-d154514c11d2) © Kartverket, updated 14 April 2020, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We resampled the relief and smoothed and exaggerated the ridge profiles. Retain both credits with the film.
+- The polar map uses simplified coastlines from [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/), public domain.
+
+Open `route/index.html` directly, keeping the files in that folder together. The map runs offline. Select 01:04:31 west of Valnesfjord and try **Look left** for the contrast between the rising slope beside our seat and the low ground across the aisle. To regenerate the map data and [B24 contours](motion/source/sets/nervatnet.json), install the [survey dependencies](route/source/requirements.txt) in a separate environment, then run `python route/source/survey.py --cache /tmp/npe-route` from the project root. The [builder](route/source/survey.py) checks the downloaded archives against the recorded edition and reads the chapter and Pip tables on this page. Rerun it after updating those tables. Use `python -m unittest discover -s route/source` to check the timetable, profile and viewing direction.
 
 ## The conductor
 
@@ -131,7 +177,7 @@ Use the handmade miniature look of Style B. Through warm carriage glass, the wor
 
 The current window uses a fixed carriage, a moving 3D landscape rendered with ModernGL, and hand-drawn, articulated frost rendered with Skia. Keep the layers independently reusable. Before a turn into the aisle, test a [Blender](https://www.blender.org/features/rendering/) carriage against B14. Try Cycles for the interior and [EEVEE](https://docs.blender.org/manual/en/latest/render/eevee/index.html) for moving exteriors. Use the same route and speed to drive the wheel rhythm, passing scenery and cars ahead.
 
-Shape a few real ridgelines with [Norwegian elevation data](https://www.kartverket.no/en/api-and-data). Vary trees, weather, lights and sound on different cycles. Give the landmarks, Pip and the arrival unique animation. Render in short sections, match motion at the joins and assemble the film with [FFmpeg](https://www.ffmpeg.org/ffmpeg-all.html).
+Start with the [surveyed ridgelines](#b24--nervatnet) when a view has a real location. Vary trees, weather, lights and sound on different cycles. Give the landmarks, Pip and the arrival unique animation. Render in short sections, match motion at the joins and assemble the film with [FFmpeg](https://www.ffmpeg.org/ffmpeg-all.html).
 
 ### Extending a successful shot
 
@@ -150,6 +196,28 @@ Use original characters and recordings. For supporting assets, start with [Poly 
 ---
 
 ## Test notes for production
+
+### B24 · Nervatnet
+
+[Play the 90-second ride](motion/B24-nervatnet.mp4) · 1280 × 720 at 48 fps · For review
+
+One continuous ride through [the proposed opening near Finneid](route/index.html#b24). Listen for the B23 latch as the clock tower comes alongside at **0:16**. The viaduct passes at **0:34** and the [B20 herd](motion/source/performances/Herd20.mkv) at **0:53**. Follow the fence through the trees at **1:00–1:08**. Two packages wait on a red sled at the lantern landing at **1:18**. The final seconds return to the woods. The [mix](sound/Source.md#b24-at-nervatnet) has no speech or music.
+
+- [The set](motion/source/nervatnet.py) continues the B21 village around a wooded point. The train moves 556.2 m at 6.18 m/s. One camera, sky and snow clock run through the old cutoff at 60 s. Brightness, weather and the straight track belong to this test. The full journey still needs lighting tied to the route and time of night.
+- [The survey](route/source/survey.py) samples the right-hand view near railway reference 669.98. It traces five bands of terrain with typical depths of 2.83, 3.90, 6.55, 9.40 and 14.55 km. The renderer raises and softens the profiles for the felt relief, aiming the miniature at the sampled view halfway through the shot. Keep the [data credits](#route-data-and-credits) with any release.
+- [The curtain library](motion/source/fabric_library.py) matches both simulated panels at once. The 1,497 key poses use 359 lit Cycles renders. The largest estimated difference at the tracked points is 0.07 pixel at keys and 0.09 pixel between keys at this size. These figures describe the motion controls. In a separate check, the first minute needed 300 poses. Using those as a starting point, the next 30 seconds needed 74 additional poses. Planning the whole passage at once saved another 15.
+
+#### Rebuilding B24
+
+Use the B22 motion and Blender environments and supply FFmpeg. The saved contours and reindeer take are included. Rebuilding the picture requires no map download, model inference or paid service.
+
+```sh
+python motion/source/onward.py --engine /path/to/blender-python --cache /tmp/npe24/ride/cache --output B24-review.mp4
+```
+
+In the current container the Python executables are `/tmp/npe-frost/run` and `/tmp/npe-pilot/bl`. Keep the same cache to resume. Blender saves each completed pose. The [ride renderer](motion/source/onward.py) saves 15 lossless six-second sections and joins them on the original frame clock. It writes the MP4 to a fresh path. For timing and materials, use the default 1/96-second shutter and 56 samples.
+
+**Planning longer rides.** With the curtain poses ready, the RTX 3060 took about 6.2 seconds per second of picture at 720p. The 15 lossless sections occupy 3.45 GiB. At that rate, budget about an hour and 23 GiB for the picture in a ten-minute test, plus the curtain bake and final encode. Check and archive each finished stretch before clearing its working files. Measure again at delivery resolution.
 
 ### B23 · The brass latch
 
