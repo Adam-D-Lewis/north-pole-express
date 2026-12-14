@@ -1,0 +1,22 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+
+# Python and local model caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+/.cache/
+/models/
+*.safetensors
+
+# Intermediate renders and disposable runs from the rebuild instructions
+.cabin-*/
+.quiet-*/
+.latch-*/
+*.part.mp4
+*.tmp.mkv
+/*-review.mp4
