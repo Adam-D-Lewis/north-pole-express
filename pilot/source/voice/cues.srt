@@ -1,0 +1,27 @@
+1
+00:00:04,008 --> 00:00:05,400
+All aboard!
+
+2
+00:00:05,782 --> 00:00:07,900
+All aboard for the North Pole!
+
+3
+00:00:20,080 --> 00:00:21,750
+Good evening, everyone.
+
+4
+00:00:22,109 --> 00:00:24,800
+Welcome aboard the North Pole Express.
+
+5
+00:00:25,459 --> 00:00:26,950
+Tickets, please.
+
+6
+00:00:38,061 --> 00:00:39,120
+Thank you.
+
+7
+00:00:39,247 --> 00:00:41,400
+Oh, you got my favorite window.
