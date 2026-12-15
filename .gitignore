@@ -16,6 +16,7 @@ __pycache__/
 # Intermediate renders and disposable runs from the rebuild instructions
 .cabin-*/
 .onward-*/
+.through-*/
 .quiet-*/
 .latch-*/
 *.part.mp4

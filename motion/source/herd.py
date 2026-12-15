@@ -64,14 +64,14 @@ def key(frame):
     return (np.dstack((rgb, alpha)) * 255 + 0.5).astype("u1")
 
 
-def bake(output):
+def bake(output, code="Herd20", title="Grazing", clock=acting_times, keyer=key):
     import subprocess
 
     import torch
     from finish import interpolate, loadmodel, readrender
     from render import BASE, FFMPEG, get_shot
 
-    label = get_shot("Herd20")["id"]
+    label = get_shot(code)["id"]
     src = ROOT / "motion/wan" / (label + ".mkv")
     if not src.exists():
         src = BASE / "out" / (label + ".mkv")
@@ -103,7 +103,7 @@ def bake(output):
         "-slicecrc",
         "1",
         "-metadata",
-        "title=Grazing | " + label,
+        "title=" + title + " | " + label,
         str(output),
     ]
     with torch.inference_mode():
@@ -112,14 +112,14 @@ def bake(output):
         model = loadmodel()
         with subprocess.Popen(args, stdin=subprocess.PIPE) as child:
             try:
-                for times in torch.from_numpy(acting_times()).split(16):
+                for times in torch.from_numpy(clock()).split(16):
                     imgs = interpolate(movie, model, times).permute(0, 2, 3, 1).numpy()
                     for a in imgs:
-                        child.stdin.write(key(a).tobytes())
+                        child.stdin.write(keyer(a).tobytes())
             finally:
                 child.stdin.close()
             if child.wait():
-                raise RuntimeError("Could not write reindeer performance")
+                raise RuntimeError("Could not write " + code + " performance")
 
 
 VERT = """#version 430 core
@@ -176,41 +176,51 @@ void main(){
 }"""
 
 
-class Herd:
-    def __init__(self, c, size):
-        with av.open(str(TAKE)) as f:
+class Performance:
+    def __init__(self, c, size, take, length, vertex, fragment):
+        with av.open(str(take)) as f:
             self.frames = [
                 frame.to_ndarray(format="rgba").tobytes() for frame in f.decode(video=0)
             ]
-        if len(self.frames) != len(acting_times()):
-            raise ValueError("Incomplete herd performance")
+        if len(self.frames) != length:
+            raise ValueError(f"Incomplete performance in {take}")
         self.texture = c.texture((1024, 576), 4)
         self.texture.repeat_x = self.texture.repeat_y = False
         self.texture.build_mipmaps()
         self.texture.filter = gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR
-        self.p = p = c.program(vertex_shader=VERT, fragment_shader=FRAG)
+        self.p = p = c.program(vertex_shader=vertex, fragment_shader=fragment)
         self.quad = c.vertex_array(p, [])
         p["size"].value = size
-        p["velocity"].value = (VX, -VZ)
         p["herd"].value = 10
-        p["unit"].value = SCALE
-        self.anchors = [(*site(t, d, FLOOR), x) for t, d, x, *rest in BLOCKING]
         self.current = -1
         self.active = False
 
-    def prepare(self, t, terrain):
-        self.active = START - 1.5 <= t <= FINISH
-        terrain["pasture"].value = int(self.active)
+    def cue(self, t, terrain, start, finish, number, unit):
+        self.active = start - 1.5 <= t <= finish
+        terrain["pasture"].value = number if self.active else 0
         if not self.active:
             return
-        idx = max(0, int((t - START) * RATE + 1e-6))
+        idx = max(0, int((t - start) * RATE + 1e-6))
         if self.current != idx:
             self.texture.write(self.frames[idx])
             self.texture.build_mipmaps()
             self.current = idx
         self.texture.use(10)
         terrain["herd"].value = 10
-        terrain["unit"].value = SCALE
+        terrain["unit"].value = unit
+
+
+class Herd(Performance):
+    def __init__(self, c, size):
+        super().__init__(c, size, TAKE, len(acting_times()), VERT, FRAG)
+        self.p["velocity"].value = (VX, -VZ)
+        self.p["unit"].value = SCALE
+        self.anchors = [(*site(t, d, FLOOR), x) for t, d, x, *rest in BLOCKING]
+
+    def prepare(self, t, terrain):
+        self.cue(t, terrain, START, FINISH, 1, SCALE)
+        if not self.active:
+            return
         terrain["marks"].write(np.asarray(self.anchors, "f4").tobytes())
         terrain["hooves"].write(
             np.asarray([line[5] for line in BLOCKING], "f4").tobytes()

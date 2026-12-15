@@ -12,7 +12,9 @@ Use the closest successful shot as the starting point. The story below describes
 | --- | --- | --- |
 | Miniature world | [B1](motion/B1-handcrafted-miniature.mp4) for felt animals, textured wool, carved wood and winter light. Use softened edges, irregular painted boards and the same soft snow on the rooftops and peaks. Save visible stitches for a few seams in the hills. | Compare a frame at viewing size. A wooden house and a felt mountain should look as though they share one miniature set, with the same direction of light and scale of detail. |
 | Window seat | [B21](#b21--lamplight) is the approved view, based on [B14](mockups/B14-vertical-curtain.png). Keep the low sill, cocoa on the left, both curtains and a little walnut beyond the right jamb. Leave the hanging star out of the window. | Check the rim and the hole in the handle as snow and dark trees pass behind them. Keep the cup planted on its coaster. |
-| Carriage movement | Use [B22](#b22--a-little-sway) for the slight rise and fall at cruising speed. Let the brass caps, loose strands and wool hems settle at their own rates. Keep the braid tied. | Compare with the [station departure](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) at 0:13. Leave stretches of stillness. Save the little lift of the latch for an occasional stronger joint. Time the sound to the latch landing. |
+| Carriage movement | Start with [B25’s quiet ride](#b25--the-paper-stars). The extra rocking in B26 was too strong. Keep [B22’s](#b22--a-little-sway) separate movements of the brass caps, loose strands and wool hems. | Let the sill settle between wheel impacts. Keep the horizon steady. Save the latch and its sound for a few strong joints. For starting from rest see [departure](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) at 0:13. |
+| Seeing the train ahead | Use [one continuous track](#b27--across-the-sound) for both ends of the train. Allow extra distance between our seat and the engine when a wider bend would hide it. | Follow our seat across the same bridge and through the same portal. Let a return bend restore the surveyed direction. Check the view on both sides of every tunnel. |
+| Trees and shorelines | Plant on the finished snow surface after cutting bays and setting the limits of each scene. Keep the same seeds for the rest of the forest. | Run the [ground check](motion/source/test_woodland.py). Look for exposed trunk ends in front of distant houses, lamps standing in water and trees visible through tunnel mouths. |
 | Sky and water | Use [Mo i Rana at 0:56](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) for the first stretch of evening. Keep one sky clock across shots. Let changes in bearing and time move the moon, stars and moonlit path together. | Compare adjacent shots at speed. Ease the last light out of the horizon. Keep the same ripples and indigo base, with less chop in a sheltered inlet. Let the reflections break into streaks beneath the actual lamps. |
 | Passing scenery | [B12](motion/B12-passing-the-island.mp4) and the moving landscape in [B15](motion/B15-Pips-first-snowflake.mp4). Use [the window renderer](motion/source/window_seat.py) at 48 fps with a 1/96-second exposure. | Watch a moving clip. The island must pass the window, distant peaks must drift, and nearby objects should remain comfortable to watch. Place the track, train and scenery in the same world. Keep the cup still for now. |
 | Wildlife outside | Start with B1's **local Wan 2.2 image-to-video** method for short performances. A standing animal turning to watch the train was especially convincing. | Review feet, weight shifts, eyes, silhouette and size across the take. B1 only tested small gestures. Check a leap or walk separately. Keep travel and camera timing under control when combining layers. |
@@ -30,7 +32,7 @@ From the project root, use the [pinned Python environment](motion/source/require
 
 - The current Docker session has verified weights in `/tmp/npe-motion/models`. While it exists, use `NPE_CACHE=/tmp/npe-motion /tmp/npe-frost/run motion/source/render.py Calf17 Pip17` to reuse or regenerate the two isolated performances. This cache is temporary. Replacing the container can remove it.
 - In a new environment run `python motion/source/render.py --fetch` to fill or verify the selected cache. Run `python motion/source/render.py B1` to rebuild the original study. Use `--finish-only B1` for timing and finishing changes when its matching lossless take is already cached.
-- Run `python -m unittest discover -s motion/source` to check frost contact, the hop, land and water placement, and the motion of the ridges. With EGL available, this also checks the cocoa cup against bright snow. The tests require no model downloads.
+- Run `python -m unittest discover -s motion/source` to check frost contact, the hop, land and water placement, the motion of the ridges, carriage rocking and the views of the engine. With EGL available, this also checks the cocoa cup against bright snow and the clear glass below the top rail. The tests require no model downloads.
 
 ## The window that knows the way
 
@@ -95,7 +97,7 @@ The five actions are in the original outline. These exact windows and the handof
 
 [Try the bend in the route study](route/index.html#curve). The projection uses the window renderer’s lens and direction. With an engine 234 m ahead, 18 m between car centres and a 105° right turn, a 95 m bend brings the centre of the engine into the opening for about 13 seconds. Two coach centres also clear the curtain at the best angle. At 120 m the engine has about five seconds alone. At 160 m it stays hidden. Those radii describe the imaginary track over the sea.
 
-For the first moving test, hold our seat steady. Let Pip’s last stroke settle **low on the glass near the forward curtain**. Use the brightest coach windows to pick it up. The view only catches a short stretch at an angle. Check that the returning glints break up in the waves and the far shore turns with the train. The diagram tests sight lines. Car length, radius and the exact path of the magic still need a decision.
+For the first test with Pip, start with [B27’s moving train](#b27--across-the-sound). The engine is 282 m ahead of us in this version. Recheck the radius with the longer train before placing Pip’s line. Let his last stroke settle **low on the glass near the forward curtain**. Use the brightest coach windows to pick it up. Check that the returning glints break up in the waves and the far shore turns with the train.
 
 ### What our seat can see
 
@@ -111,17 +113,19 @@ There are roughly 231 km between the railway references for the two stations. At
 1. **Choose the views.** Use the route study to select a short list of bends, river openings, tunnel reflections and station approaches. Verify the close view with references before building. A 50 m terrain grid misses trees, buildings, embankments and bridges. Decide whether an occasional glance into the aisle earns the extra carriage work.
 2. **Prove the two story tricks.** Try the pom-pom theft in the approved window and the curve out of Bodø. For the bend, put every car on the same track and use its actual reflection. Check that the train ahead takes over Pip’s line from a believable angle. These tests decide how the opening and the crossing work.
 3. **Plan the changes across the night.** Carry one sky clock and a consistent light direction through turns. Set where blue hour fades, snow thins and aurora builds. Reserve the brightest green for the lanterns. Match the sound of the wheels to cuts, stops and open water. Leave space around the five conductor cues.
-4. **Prove a long stretch.** After the shoreline review, build a ten-minute passage with two different environments and an uninterrupted sound bed. Check for repeated silhouettes, lamps, wheel knocks and weather. Measure time and storage for forest, open water and a busy station at delivery quality before committing to a full render.
+4. **Review a long stretch.** Play [B27](#b27--across-the-sound) in the background. Check how the turns feel from our seat and listen for knocks that call attention to a repeat. Decide how far apart to space the views of our own train over three hours.
 
 ### Route data and credits
 
-The [offline study](route/index.html) pairs the proposed film clock with a sampled railway line. The ground profile has gaps at covered sections. These are terrain estimates and the timing is editorial. The right-window sketch uses a coarser grid than the five ridges in B24.
+The [offline study](route/index.html) pairs the proposed film clock with a sampled railway line. The ground profile has gaps at covered sections. These are terrain estimates and the timing is editorial. The right-window sketch uses a coarser grid than the five ridges at each film viewpoint.
 
 - Contains data under the [Norwegian licence for Open Government Data (NLOD 1.0)](https://data.norge.no/nlod/en/1.0) distributed by Bane NOR SF. We sampled and simplified [Jernbane – Banenettverk](https://kartkatalog.geonorge.no/metadata/uuid/c3da3591-cded-4584-a4b1-bc61b7d1f4f2), Nordland, updated 6 March 2025, and assigned fictional film times.
 - Terrain adapted from [DTM 50 – Historisk](https://kartkatalog.geonorge.no/metadata/uuid/e25d0104-0858-4d06-bba8-d154514c11d2) © Kartverket, updated 14 April 2020, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We resampled the relief and smoothed and exaggerated the ridge profiles. Retain both credits with the film.
 - The polar map uses simplified coastlines from [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/), public domain.
 
-Open `route/index.html` directly, keeping the files in that folder together. The map runs offline. Select 01:04:31 west of Valnesfjord and try **Look left** for the contrast between the rising slope beside our seat and the low ground across the aisle. To regenerate the map data and [B24 contours](motion/source/sets/nervatnet.json), install the [survey dependencies](route/source/requirements.txt) in a separate environment, then run `python route/source/survey.py --cache /tmp/npe-route` from the project root. The [builder](route/source/survey.py) checks the downloaded archives against the recorded edition and reads the chapter and Pip tables on this page. Rerun it after updating those tables. Use `python -m unittest discover -s route/source` to check the timetable, profile and viewing direction.
+Open `route/index.html` directly, keeping the files in that folder together. Select [01:04:40 west of Valnesfjord](route/index.html#t=3880) and try **Look left** to compare the two sides of the line. The play time beside the location opens the corresponding moment in B27. Below the map, **Follow our carriage through the turns** plays the same file at normal speed alongside the model railway. The main map always shows the real railway as far as Bodø.
+
+To regenerate the map, [B24 contours](motion/source/sets/nervatnet.json), [six further B25 views](motion/source/sets/nordland.json), [B26’s wider Fauske panorama](motion/source/sets/horseshoe.json) and [B27’s coastal views](motion/source/sets/crossing.json), install the [survey dependencies](route/source/requirements.txt) in a separate environment, then run `python route/source/survey.py --cache /tmp/npe-route` from the project root. The [builder](route/source/survey.py) checks the downloaded archives against the recorded edition and reads the chapter and Pip tables on this page. Rerun it after updating those tables. Use `python -m unittest discover -s route/source` to check the timetable, profile and viewing direction.
 
 ## The conductor
 
@@ -197,9 +201,152 @@ Use original characters and recordings. For supporting assets, start with [Poly 
 
 ## Test notes for production
 
+### B27 · Across the sound
+
+[Watch B27](motion/B27-across-the-sound.mp4) · 1920 × 1080 at 48 fps · 10 minutes · For review
+
+**What changed.** In B26 the engine and carriage shared a track within each set, but the track ended too soon. At the trestle we followed the full 119° bend, then a change of set reset the direction by 77° inside the tunnel. At the coast we completed just 46° of a 124° bend before leaving that set. The stronger rocking also drew too much attention. B27 restores the camera and latch movement from B25 and keeps the painted tunnels, paper stars and smaller fox.
+
+| Elapsed | What to follow |
+| --- | --- |
+| 1:06–1:11 | As the foreground trees pass, the red house across the water comes into view. Follow the light under the gable. It should stay in view from 1:08 through 1:11. |
+| [3:35–3:50](route/index.html#trestle) | Our locomotive crosses the timber trestle. The chimney reaches the tunnel at 3:46. Watch for the red barn again as we round the valley. |
+| 4:06–4:20 | Our window passes under the first snow shelter and then the second. Look up at the planks and iron ties. |
+| 4:20–4:50 | The train eases left. We reach the lanterns at 4:33, about 47 seconds after the engine. The curve continues into the trees. |
+| 6:04–6:14 | The path lamp lights a small snowy point below Valnesfjord station. Follow the white birch past the fishing boat. |
+| [7:04–7:18](route/index.html#viaduct) | The engine appears over the water. Follow the plume as the nearer coaches hide the boiler. The chimney reaches the green portal at 7:14. |
+| 7:27–8:10 | We pass the low rail on the stone arches and see the other side of the lighthouse island. The train turns left, enters the portal at 7:59.5 and comes back onto the surveyed bearing by the fox. |
+
+**Track and timing.** Lay a [single centreline](motion/source/alignment.py) through all seven sets. Measure distance along it using the wheel clock. Take each car’s heading from the line between its two bogies and put the eye 94 cm to the right of our carriage centre. Three more coaches bring the engine to 282 m ahead along the track. Each right bend turns 102° with 36 m transitions into and out of the circular arc. The valley radius is 100 m, the coastal radius 96 m. Peak turn rates fall from 4.33°/s and 4.84°/s to 3.50°/s and 3.79°/s.
+
+**Return curves.** Turn back 47.6° and 69.3° to match the surveyed direction at the next viewpoint. Both corrections begin in the open. The coastal tunnel moves from 7:27.25 to 7:59.5, using part of the wooded approach to the fox for the crossing. The [sound](sound/Source.md#b27--across-the-sound) moves with the tunnel. Position, heading and turning speed carry across all six scenery changes.
+
+**Limits of the model.** The film compresses 34.2 km of railway into 3.61 km of track. The window points within 0.04° of the chosen survey bearing at each of the seven reference times. The track between those views, including the bridges, is invented. We match the direction at those points. We do not reproduce the precise ground position, track grade, banking or forces between cars.
+
+**Close timber.** In the [snow shelters](motion/source/timber.py), use one post between bays, eased edges, diagonal braces, dark iron straps and small brass fastenings. Run the grain along each piece, including the braces. Break up the roof snow along the eaves. Check the roofs from the approach and the undersides from the bridge. Finish the back of the [barn](motion/source/countryside.py) and the sides of the [island houses](motion/source/harbour.py) that come into view as we turn.
+
+**Bridge lamps.** Keep the two markers low on the green rail so they pass below the island. Use the lamps on the portal itself at the far end. B26’s separate [abutment lantern](motion/source/ravine.py) passed within three metres of the glass and caused a brief flash at 7:59.7 when we extended the crossing.
+
+**Trees at the water’s edge.** At 1:09 two spruces crossed the red house in midair. The [original woodland](motion/source/winter_line.py) still used the height of the meadow after the bay was cut. Plant on the [finished bank](motion/source/coastal.py) and skip positions under water. This removed three trees and lowered thirteen without moving the rest of the grove. At 6:07 the slope below the station now carries the birch and path lamp. The [ground check](motion/source/test_woodland.py) compares trunks and freestanding path lamps against the snow triangles on all seven sets. Rebuilding B24–B26 also picks up the shared shoreline fixes. The earlier movies retain their original scenery.
+
+**Stones along the verge.** Check the small pebbles beside the larger boulders at 2:04 and 9:36. A cluster can straddle a drop in the snow. Keep stones that rest against a neighbour in place. [Settle each loose stone](motion/source/snowscape.py) into the slope under its own centre and move its snow cap by the same amount. The same ground check follows the contact between stones down to the snow or water.
+
+**Looking into the tunnel.** At 7:05 the track has already curved away behind the green arch. Leave the [ground under the hill](motion/source/snowsheds.py) free of trees and plant the spruces on the snowy surface. Trees well clear of the rails on the lower mesh showed through the opening in the first render. Check the empty arch, the headlight and the strip above the passing coaches up to 7:19.
+
+**Picture checks.** The B25 camera and latch controls matched on all 28,800 frames. In the finished film the sill rose and fell a median of 0.93 pixels per two-second interval, down from 12.7 in B26. To check the turns against the picture, project the locomotive’s near marker light from the [moving diagram](route/index.html#trestle). Across more than 940 frames where the light could be isolated, its measured position stayed within 1.5 pixels of that prediction. Watch the barn and the lighthouse to judge the turn after the engine disappears.
+
+**Playback.** Chrome played the ten minutes at normal speed without stalls or dropped frames. All 103 joins passed inspection. Both diagrams stayed in sync through the return turns. The [sound checks](sound/Source.md#b27--across-the-sound) cover timing and levels. Judge the balance of the engine and wheels by ear on speakers.
+
+#### Rebuilding B27
+
+Use the [B25 setup](#rebuilding-b25) with the same local performances and a fresh output path. Reuse the B26 curtain exposures at the same resolution. After a track or timing change, run the [model exporter](route/source/model.py) in the motion environment to refresh the moving diagrams. The [alignment tests](motion/source/test_alignment.py) compare the diagram to both ends of the train throughout each pass.
+
+```sh
+python route/source/model.py
+python -m unittest discover -s motion/source
+python motion/source/through.py --edition B27 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe27/cache --output B27-review.mp4
+```
+
+**Render budget.** With 2,113 curtain exposures already cached, the first full B27 render on the RTX 3060 took 1 hour 22 minutes 56 seconds, including 3 minutes 10 seconds for the encode. The 104 lossless sections took 49.86 GiB, the shared curtains 12.36 GiB and the MP4 2.21 GiB. Keep extra space for replacement sections and the previous movie until the new cut passes playback.
+
+### B26 · Around the bend
+
+[Watch the earlier ten-minute journey](motion/B26-around-the-bend.mp4) · 1920 × 1080 at 48 fps · Stronger rocking and first train bends
+
+**Listen and watch from the seat.** Start at [00:56:30 on the film clock](route/index.html#b26). Try the opening minute and then leave the ride on through the forest. The main question is how the rise and fall feels over time. The cocoa, sill and curtains move together in the near view. The mountains stay much steadier. The seven paper stars keep [B25’s choreography](#b25--the-paper-stars).
+
+| Elapsed | What to look for |
+| --- | --- |
+| 1:54–1:58 | Painted sleigh, presents and two reindeer on the boards. |
+| [3:44–3:57](motion/B26-around-the-bend.mp4#t=224) | The green engine crosses the timber trestle, trails steam and enters the mountain. The lit coaches follow. |
+| 4:06–4:36 | Pass the two wooden shelters, cross the deck and reach the same portal at 4:33. The compass rose from the tender returns as a painted winter rose. |
+| 5:43 | Watch the near and far edges of an opening pass in front of the islands. Look for a bronze diamond in each pier. |
+| 6:40–6:43 | A painted humpback and calf swim toward a striped lighthouse. The lighthouse reappears on the coast. |
+| [7:12–7:27](motion/B26-around-the-bend.mp4#t=432) | See the engine again on stone arches over the water. The last two short tunnels have riveted ribs and ice. |
+| 7:30 | Check the upper edge of the pane on leaving the tunnel. Only the corner frost should travel with the cabin. |
+| 8:10 | The same felt fox looks up from a much smaller hollow beside a young spruce. |
+
+**The ride.** The [suspension](motion/source/suspension.py) follows an uneven rail profile by distance. A second spring lets the rider settle into the seat. Keep both running through the scene changes. The [extra rows of knitting](motion/source/sets/headroom.png) keep the top corners covered at the highest rise. Keep the [latch and distant exhaust](sound/Source.md#b26--around-the-bend) separate from the wheel impacts.
+
+**Comparing the movement.** Try the strong rise at 0:46 and the gentler stretch at 2:14. Tracking the two screws beside the latch in the finished files gives a typical low-to-high movement of 12.7 pixels in B26 and 0.8 in B25 at the same 1080p viewing size. These are medians across 300 two-second intervals. The median time between rises is 1.02 seconds. Over the opening lake the moon moves vertically about a fifth as much as the sill.
+
+**The view ahead.** The [two right turns](motion/source/bends.py) are inventions on the miniature railway. The route study still shows the surveyed alignment. The first arc turns 119° at an 81 m radius. The second uses a 74.5 m radius and continues out of view under cover. The [engine, tender and coaches](motion/source/engine.py) each ride on two bogies on our own line. Turn the seat with the coach, keep the [bridges](motion/source/ravine.py) and [snow shelters](motion/source/snowsheds.py) fixed and release the steam at the position of the chimney at each puff. The first bend needs a wider sweep of terrain from the same point near Fauske. Use the periodic version of the [Mo i Rana wavelets](pilot/source/firmament.py) so the water joins cleanly across the second turn.
+
+**Scale and focus.** B25’s curled fox was over six metres across in the model. Keep the [original take](motion/source/performances/Fox25.mkv) and test the new 1.65 m silhouette including the brush, about 35 m from the seat. The row of stationary lights at the top came from sky caught in the original frost mask. Check that [mask](motion/source/fjord.frag) against dark walls. The old gallery softened the whole edge of each pier. The [stone arches](motion/source/gallery.glsl) now have a front, a return and a far edge, with movement integrated over the shutter. Give short bores a local material or a [painting](motion/source/panels.py). Leave room for the reflection in the long one.
+
+**Playback check.** The ten minutes played in Chrome at normal speed without stalls or dropped frames. All 28,800 frame times and 103 joins passed inspection. Near the middle of the window at 5:43.5, the bronze diamond moves about 22 pixels per frame. Expect about 11 pixels of horizontal travel during the 1/96-second exposure. Check the rocking and the speed of the arches on a TV before settling on the final amount.
+
+#### Rebuilding B26
+
+Use the [B25 setup](#rebuilding-b25) and the same local performance files. Choose a fresh output name. The cache holds 2,113 Cycles exposures for 12,290 curtain poses and 104 lossless sections. Reuse it to resume an interrupted render.
+
+```sh
+python motion/source/through.py --edition B26 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe26/cache --output B26-review.mp4
+```
+
+For a quicker motion check use `--width 960`. To change the static top of the fabric, use `/path/to/blender-python motion/source/headroom.py --output /tmp/top-review.png`. Review it at the high point of the sway before replacing the saved strip.
+
+#### B26 render budget
+
+With the curtains ready, the 12 GB RTX 3060 took **1 hour 29 minutes 55 seconds** for the ten-minute cut. That includes 84 minutes 54 seconds for the picture and 3 minutes 42 seconds for the final encode. Preparing the curtains separately took 78 minutes 35 seconds, with 860 of the 2,113 exposures reused.
+
+Allow 60.49 GiB for the lossless sections, 12.36 GiB for the reusable curtain library and 2.52 GiB for the MP4. At this pace, three hours of similar scenery would take about 27 hours once the artwork and curtains are ready. Work in short stretches and verify each export before clearing its lossless sections.
+
+### B25 · The paper stars
+
+[Watch the first ten-minute cut](motion/B25-the-paper-stars.mp4) · 1280 × 720 at 48 fps · Paper stars retained in B26
+
+The ride starts at [00:56:30 on the film clock](route/index.html#b25) and ends near Oteråga at 01:06:30. It falls between Pip’s second and third visits. The only sound is the [moving carriage](sound/Source.md#b25--the-paper-stars).
+
+| Elapsed | From our seat |
+| --- | --- |
+| 0:00–1:30 | The approved Nervatnet route. Watch the village, viaduct and reindeer move at different speeds. |
+| 1:30–3:00 | A two-masted boat rides at anchor. The train eases past the Fauske clock at 2:30. Two snowmen share one scarf. |
+| 3:00–5:12 | A red barn gives way to woods. Small lamps lead uphill to a timber chapel, then the gallery arches close in. |
+| 5:12–5:46 | The glass mirrors the seats across the aisle. Seven folded lamps lift from their strings. Look for their pattern in the sky on the way out. |
+| 5:46–7:30 | An island settlement, Valnesfjord at 6:15, then a lighthouse at 7:01. The moon returns as the track turns. |
+| 7:30–9:10 | At 8:10 the fox wakes. A shooting star passes above the snowfield before the copper observatory appears. |
+| 9:10–10:00 | Light catches the paddles of the waterwheel at 9:31. A stone footbridge marks the way back into the trees. |
+
+**How it moves.** The [camera path](motion/source/rails.py) covers 3.61 km of miniature track. Its speed follows the wheel rhythm from 4.84 to 6.41 m/s. The map spans about 34 km of railway. Seven sampled right-window views supply the distant ridges. The bends are gentler, and the [foreground sets](motion/source/route_sets.py), buildings and tunnel lengths are inventions. Six changes of scenery take place behind solid walls. The sound, snow, suspension and stars keep running across the joins.
+
+**Reflections.** A [Cycles model](motion/source/compartment.py) supplies the view back through the glass. The seats and luggage stay in the [saved reflection](motion/source/sets/compartment.png). The [folded paper lamps](motion/source/night.py) have separate geometry, so they can swing, turn edge-on and rise. The [window shader](motion/source/passage.glsl) brings up the reflection over dark masonry. Keep the direct view clear of hanging decorations.
+
+**The fox.** The [felt puppet](mockups/Fox25-waking.png) uses the [herd’s wool and rim light](mockups/Prompts.md#fox25--a-light-sleeper). Local Wan 2.2 supplied the [original performance](motion/wan/Fox25-3f311dfa08518828.mkv). [The key and timing](motion/source/fox.py) use the B20 approach with RIFE at 24 fps. The train passes a fixed spot 41 m from the window. There is no tracking or zoom to hold the fox on screen.
+
+**Playback check.** The local MP4 played through in Chrome at normal speed with no stalls or dropped frames. All 28,800 frame times and 103 joins were checked. At 5:38–5:41 the last reflected lamps fade across the dark pillars. Check that transition again on a TV.
+
+#### Rebuilding B25
+
+Use the [B22 environments](#rebuilding-b22) and FFmpeg. A standard rebuild uses the saved contours, reflection and [fox performance](motion/source/performances/Fox25.mkv) and can run offline.
+
+```sh
+python motion/source/through.py --engine /path/to/blender-python --cache /tmp/npe25/cache --output B25-review.mp4
+```
+
+In this container the executables are `/tmp/npe25/run` and `/tmp/npe-pilot/bl`. Choose a fresh output name. Keep the cache to resume after an interruption. The [renderer](motion/source/through.py) starts with B24’s 359 curtain poses and expands the library to 987 Cycles exposures for 9,464 motion keys at this size. It saves 104 lossless sections of up to six seconds and encodes them against the uninterrupted master.
+
+To change the reflection, run `/path/to/blender-python motion/source/compartment.py --samples 128 --width 2304 --cpu --output /tmp/compartment.png`. For a new fox performance, use the [model cache](#how-to-reuse-a-performance) and `python motion/source/render.py Fox25`. To retime the selected take, use `python motion/source/fox.py --bake /tmp/Fox25.mkv`. Review replacements before changing either saved asset.
+
+#### B25 render budget
+
+On the 12 GB RTX 3060, the ten-minute review took **46 minutes 17 seconds** with the curtain library ready. That includes 43 minutes 33 seconds for the 28,800 frames and 1 minute 33 seconds for the final encode. The lossless sections occupied 24.96 GiB, the curtain library 5.77 GiB and the finished MP4 1.26 GiB.
+
+One second of film at 48 fps, with 56 samples per frame and the set already loaded, took the following times. The last column gives the range of lossless storage per second across the three views.
+
+| Frame size | Fauske at 2:30 | Forest at 4:00 | Water at 6:53 | Working storage |
+| --- | ---: | ---: | ---: | ---: |
+| 1280 × 720 | 4.25 s | 7.57 s | 2.22 s | 35–53 MiB |
+| 1920 × 1080 | 5.74 s | 9.25 s | 2.60 s | 75–108 MiB |
+| 3840 × 2160 | 13.39 s | 18.46 s | 4.34 s | 245–358 MiB |
+
+These short tests reused the 720p curtain motion keys. Applying the same screen-space tolerance at 1080p calls for 2,113 Cycles exposures across the ride, and 4K calls for 5,989. At 1080p the station lettering and trees gain definition. At 4K the biggest change is in the yarn and tassels. Try 1080p on a TV before committing to the extra work.
+
+At B25’s average rate, three hours of similar scenery at 720p would take about 13 hours of picture rendering and 449 GiB if all the lossless sections were kept. Allow separately for curtain renders, new performances, revisions and encoding. Work in stretches, then check and archive each one before clearing its temporary files.
+
 ### B24 · Nervatnet
 
-[Play the 90-second ride](motion/B24-nervatnet.mp4) · 1280 × 720 at 48 fps · For review
+[Play the 90-second ride](motion/B24-nervatnet.mp4) · 1280 × 720 at 48 fps · Approved
 
 One continuous ride through [the proposed opening near Finneid](route/index.html#b24). Listen for the B23 latch as the clock tower comes alongside at **0:16**. The viaduct passes at **0:34** and the [B20 herd](motion/source/performances/Herd20.mkv) at **0:53**. Follow the fence through the trees at **1:00–1:08**. Two packages wait on a red sled at the lantern landing at **1:18**. The final seconds return to the woods. The [mix](sound/Source.md#b24-at-nervatnet) has no speech or music.
 
@@ -217,7 +364,7 @@ python motion/source/onward.py --engine /path/to/blender-python --cache /tmp/npe
 
 In the current container the Python executables are `/tmp/npe-frost/run` and `/tmp/npe-pilot/bl`. Keep the same cache to resume. Blender saves each completed pose. The [ride renderer](motion/source/onward.py) saves 15 lossless six-second sections and joins them on the original frame clock. It writes the MP4 to a fresh path. For timing and materials, use the default 1/96-second shutter and 56 samples.
 
-**Planning longer rides.** With the curtain poses ready, the RTX 3060 took about 6.2 seconds per second of picture at 720p. The 15 lossless sections occupy 3.45 GiB. At that rate, budget about an hour and 23 GiB for the picture in a ten-minute test, plus the curtain bake and final encode. Check and archive each finished stretch before clearing its working files. Measure again at delivery resolution.
+With the curtain poses ready, B24 took about 6.2 seconds per second of picture at 720p and 3.45 GiB for the 15 lossless sections. See the [B25 render budget](#b25-render-budget) for a longer ride with more varied scenery.
 
 ### B23 · The brass latch
 

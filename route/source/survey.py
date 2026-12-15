@@ -1,4 +1,4 @@
-"""Build the offline route study and the eastward ridges used for B24.
+"""Build the offline route study and the ridges used for B24 through B27.
 
 Run from the project root with the packages in route/source/requirements.txt.
     python route/source/survey.py --cache /tmp/npe-route
@@ -169,19 +169,27 @@ class Terrain:
         )
 
 
-def nervatnet(track, terrain):
+def nervatnet(track, terrain, reference=HERE, *, margin=0, panorama=False):
     """Trace silhouettes in five depth ranges from the right window.
 
     Sample the actual slopes before simplifying. A fixed bearing is held
     through the miniature scene. The renderer adds thickness, snow and yarn.
     """
-    origin = track.location(HERE)
-    bearing = track.direction(HERE) + ANGLE
+    origin = track.location(reference)
+    bearing = track.direction(reference) + ANGLE
     forward = np.array([np.sin(bearing), np.cos(bearing)])
     right = np.array([forward[1], -forward[0]])
-    x = np.arange(-450, 1801, 5)
+    x = np.arange(-450 - margin, 1801 + margin, 5)
     lens = 1280 * 0.801
-    rays = forward + ((x[:, None] - 640) / lens) * right
+    if panorama:
+        # B26 looks through more than a right angle on the first curve.
+        # Sample equal increments of azimuth, including behind the original
+        # picture plane, and let each layer wrap around the same rail point.
+        x = np.arange(-1140, 3281, 5)
+        angle = bearing + (x - 640) / lens
+        rays = np.column_stack((np.sin(angle), np.cos(angle)))
+    else:
+        rays = forward + ((x[:, None] - 640) / lens) * right
     layers = []
     for low, high in [
         (11500, 25000),
@@ -206,11 +214,43 @@ def nervatnet(track, terrain):
         )
     return {
         "source": "Bane NOR SF Banenettverk (NLOD 1.0) and DTM 50 © Kartverket (CC BY 4.0), sampled and smoothed. See the route study for credits.",
-        "reference": HERE,
+        "reference": reference,
         "origin": origin.round(2).tolist(),
         "grid_bearing": round(float(np.rad2deg(bearing)), 3),
         "samples": [int(x[0]), int(x[-1]), 5],
         "layers": layers,
+    }
+
+
+def chainage(second):
+    # Film seconds measured from the head of B25, 00:56:30 in the long cut.
+    clock = [(90, 670.164), (150, 674.23), (375, 685.5), (600, 704.0)]
+    return float(np.interp(second, *zip(*clock)).round(4))
+
+
+def nordland(track, terrain):
+    """Six sight lines after B24. Extend both sides for a turning camera."""
+    profiles = {}
+    for name, second in [
+        ("fauske", 180),
+        ("pass", 290),
+        ("valnesfjord", 375),
+        ("sound", 412),
+        ("valley", 470),
+        ("oteraaga", 571),
+    ]:
+        k = chainage(second)
+        profiles[name] = dict(at=second, **nervatnet(track, terrain, k, margin=820))
+    return profiles
+
+
+def crossing(track, terrain):
+    """B27 looks across the whole sound, then rejoins the line by the fox."""
+    return {
+        "sound": dict(
+            at=429, **nervatnet(track, terrain, chainage(429), panorama=True)
+        ),
+        "valley": dict(at=490, **nervatnet(track, terrain, chainage(490), margin=820)),
     }
 
 
@@ -342,6 +382,17 @@ def main():
     (ROOT / "route/survey.js").write_text(text)
     (ROOT / "motion/source/sets/nervatnet.json").write_text(
         json.dumps(profile, ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    profiles = nordland(track, terrain)
+    (ROOT / "motion/source/sets/nordland.json").write_text(
+        json.dumps(profiles, ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    sweep = nervatnet(track, terrain, profiles["fauske"]["reference"], panorama=True)
+    (ROOT / "motion/source/sets/horseshoe.json").write_text(
+        json.dumps(sweep, ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    (ROOT / "motion/source/sets/crossing.json").write_text(
+        json.dumps(crossing(track, terrain), ensure_ascii=False, allow_nan=False) + "\n"
     )
     print(
         f"{len(survey['rail']['points'])} railway samples, {len(survey['coast'])} coast polygons, "

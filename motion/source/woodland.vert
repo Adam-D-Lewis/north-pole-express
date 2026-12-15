@@ -3,6 +3,7 @@
 in vec3 root;
 in vec3 tree;
 uniform vec2 ride;
+uniform vec4 course=vec4(0.,0.,1.,0.);
 uniform float time;
 out vec3 branch;
 out float elevation;
@@ -30,7 +31,7 @@ void main(){
     elevation=p.y;
     branch=p;
     tone=.41+.21*seed-.24*cos(a+.44)+.099*rnd(row+seed)+.29*float(corner==2);
-    p.xz+=time*ride;
+    p.xz=mat2(course.z,course.w,-course.w,course.z)*(p.xz+time*ride+course.xy);
     vec2 screen=vec2(.5,.417)+p.xy/p.z*vec2(.801,-.801*16./9.);
     gl_Position=vec4((screen*vec2(2.,4.)-1.)*p.z,p.z-1200.,p.z);
 }

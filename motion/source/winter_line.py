@@ -139,7 +139,8 @@ def ground(t, d):
     return planted(x, z)
 
 
-def woods(world):
+def woods(world, stand=ground):
+    """Plant the established woodland layout on this cut of the bank."""
     rng = random.Random(71836)
     u = rng.uniform
     # Tallest leaders punctuate the beginning and end. In between them, leave
@@ -181,7 +182,7 @@ def woods(world):
             (62.64, 29.6, 10.93, 1.89),
         ]
     ):
-        p = ground(t, z)
+        p = stand(t, z)
         if p[1] < WATER - 0.25:
             continue
         if j % 4 != 2 or h < 7:
@@ -189,11 +190,11 @@ def woods(world):
         else:
             spruce(world, p, h, r, 2006 + j, u(0.72, 0.94), 2)
     for i, (at, h) in enumerate([(27.63, 3.14), (28.36, 4.01), (28.87, 2.47)]):
-        p = ground(at, 26.3)
+        p = stand(at, 26.3)
         tall_fir(world, p, h, 0.27 * h, 1453 + i)
     # Two old brass lights on the way to the village.
     for at, d in ((4.29, 29.4), (12.52, 24.84)):
-        base = ground(at, d)
+        base = stand(at, d)
         lantern = Model(base, 1458)
         lamp(lantern, 0, 0, 0, 0.92)
         world.pool(base + vec(0, 0.67, 0), 4.7, 0.86)
@@ -208,21 +209,18 @@ def woods(world):
     ]:
         for _ in range(n):
             t, d = u(start, end), u(z0, z1)
-            p = ground(t, d)
-            if p[1] < WATER + 0.1 or (3.7 < t < 5.5 or 9.66 < t < 11.5):
+            # Sample the original meadow first. A tree lost to a later
+            # inlet must still consume its draws or the whole grove changes.
+            if ground(t, d)[1] < WATER + 0.1 or (3.7 < t < 5.5 or 9.66 < t < 11.5):
                 continue
             h = u(4.46, 14.17)
             if 51.0 < t < 54.8:
                 h *= 0.67
-            spruce(
-                world,
-                p,
-                h,
-                h * u(0.17, 0.35),
-                rng.randrange(20000),
-                u(0.54, 0.95),
-                int(d < 67),
-            )
+            width = h * u(0.17, 0.35)
+            seed, snow = rng.randrange(20000), u(0.54, 0.95)
+            p = stand(t, d)
+            if p[1] >= WATER + 0.1:
+                spruce(world, p, h, width, seed, snow, int(d < 67))
     for j, (at, d, h) in enumerate(
         [
             (-0.79, 19.51, 1.84),
@@ -243,7 +241,7 @@ def woods(world):
             (59.61, 23.19, 2.28),
         ]
     ):
-        p = ground(at, d)
+        p = stand(at, d)
         if p[1] > WATER:
             berry_bush(world, p, h, 7886 + j)
     # Bent, frost-tipped grasses. Arrange the tallest clumps beside the animals
@@ -273,7 +271,7 @@ def woods(world):
             (61.41, 24, 0.62),
         ]
     ):
-        p = ground(at, z)
+        p = stand(at, z)
         g = Model(p, 1534 + k)
         r = g.r.uniform
         for j in range(18):
@@ -303,7 +301,7 @@ def woods(world):
     fence = Model(vec(0, 0, 0), 128)
     last = None
     for at in np.arange(47.8, 57.94, 0.59):
-        p = ground(at, 51.6 + 1.76 * sin(0.9 * at))
+        p = stand(at, 51.6 + 1.76 * sin(0.9 * at))
         fence.line(p - vec(0, 0.23, 0), p + vec(0.03, 1.31, 0), 0.114, WOOD, 0.099)
         fence.ball(p + vec(0.03, 1.34, 0), (0.177, 0.09, 0.171), POWDER)
         if last is not None:

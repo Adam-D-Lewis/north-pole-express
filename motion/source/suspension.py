@@ -113,6 +113,14 @@ def responses(sound, joints):
     ]
     if len(t) > 60 * RATE:
         stretches.extend([(61.7, 1.8), (69.2, 1.1), (76.4, 2.1), (83.7, 1.46)])
+    if len(t) > 90 * RATE:
+        # Irregular runs of lateral travel with longer rests on smooth track.
+        # Never restart the envelope or the pendulum at a scenery boundary.
+        rng = np.random.default_rng(912178)
+        start = 92.5
+        while start < t[-1]:
+            stretches.append((start, rng.uniform(1.1, 2.8)))
+            start += rng.uniform(5.4, 12.9)
     for x, w in stretches:
         sway += 0.8 * bell(x, w)
     along = sway * (0.060 * roll + 0.025 * rough)
@@ -152,6 +160,48 @@ def responses(sound, joints):
     eye = np.column_stack([height, pitch, roll_angle, head, cabin_roll])
     drive = np.column_stack([along, across])
     return t, eye, np.stack([fabric(drive, i) for i in (False, True)], axis=1)
+
+
+def rolling_ride(eyes, odometer, fps):
+    """B26. Longitudinal undulations under the existing wheel impacts.
+
+    Drive two different springs from the same lengths of track. First the
+    carriage follows the rails, then the rider settles into the cushion.
+    Keep the lateral acceleration driving both hanging fringes unchanged.
+    """
+    from scipy.interpolate import CubicSpline
+
+    if RATE % fps:
+        raise ValueError("Use an integral number of spring steps per frame")
+    # Run in before the first frame so we are already on the move at the lake.
+    t = np.arange(-5 * RATE, len(eyes) * (RATE // fps)) / RATE
+    s = odometer(np.maximum(0, t)) + np.minimum(t, 0) * odometer(0, 1)
+    rng = np.random.default_rng(53310)
+    # A short test and the full film must consume the same noise tracks.
+    end = odometer(odometer.x[-1])
+
+    def variation(period):
+        knots = np.arange(-64, end + 2 * period, period)
+        return np.tanh(CubicSpline(knots, rng.standard_normal(len(knots)))(s))
+
+    # The main rhythm is about a second at line speed. Irregular spacing,
+    # the longer dips and the slower roll all have different phases.
+    pitch = 6.31 + 0.53 * variation(21) + 0.28 * variation(7.2)
+    phase = tau * np.cumsum(np.diff(s, prepend=s[0]) / pitch)
+    envelope = 1 + 0.24 * variation(28) + 0.14 * variation(9.4)
+    rail = 0.0052 * envelope * np.sin(phase)
+    rail += 0.0026 * np.cos(0.34 * s + variation(19))
+    rail += 0.0012 * variation(2.8) + 0.00086 * np.sin(1.36 * s + variation(8))
+    body = mode(rail, 1.16, 0.382) * (tau * 1.16) ** 2
+    acceleration = np.gradient(np.gradient(body)) * RATE**2
+    cushion = mode(-acceleration, 1.54, 0.426)
+    lean = 0.0011 * variation(4.3) + 0.00043 * np.cos(phase * 0.79)
+    # The sill has a large relative excursion. The horizon stays much
+    # steadier, and a nearby post and the far mountains separate in height.
+    motion = np.column_stack(
+        (body + cushion, body * 0.081, lean * 0.46, cushion, -lean * 0.89)
+    )
+    return eyes + motion[5 * RATE :: RATE // fps]
 
 
 def projected_fabric(fabric_motion, width):

@@ -26,8 +26,14 @@ float windowMask(vec2 v,vec3 rgb) {
         float edge=max(max(81.-v.x,v.x-1559.),max(18.-v.y,v.y-floorY));
         if(v.x<188. && v.y>720.)edge=max(edge,length(v-vec2(188.,720.))-106.);
         if(v.x>1472. && v.y>834.)edge=max(edge,length(v-vec2(1472.,834.))-86.);
+#ifdef B26
+        // Meet the flat head rail tangentially on both sides.
+        if(v.x<220. && v.y<164.)edge=max(edge,length(v-vec2(220.,164.))-138.-8.*brush(141.,220.,v.x));
+        if(v.x>1430. && v.y<150.)edge=max(edge,length(v-vec2(1430.,150.))-129.-3.*(1.-brush(1430.,1490.,v.x)));
+#else
         if(v.x<214. && v.y<164.)edge=max(edge,length(v-vec2(220.,164.))-138.);
         if(v.x>1430. && v.y<150.)edge=max(edge,length(v-vec2(1430.,150.))-129.);
+#endif
         float gap=1.-brush(-4.,.5,edge);
         float warm=brush(.0,.115,rgb.r-.72*rgb.b);
 #ifndef B21
@@ -52,6 +58,12 @@ float windowMask(vec2 v,vec3 rgb) {
 #ifdef B21
         // B14's paper star and suspension thread belong to the old plate.
         if(v.y<181.&&v.x>155.&&v.x<301.)rim=0.;
+#ifdef B26
+        // At the head of the pane the old sky has a row of stars almost
+        // touching the brass. Keep the frost on the curved corners alone.
+        if(v.y<145. && v.x>300.)
+            rim=min(rim,2.+34.*brush(1429.,1511.,v.x));
+#endif
 #endif
         if(edge>-rim){
             float lace=clamp(1.48*rgb.r-.43*rgb.b,0.,1.);
@@ -277,7 +289,11 @@ void main() {
 #ifdef B22
     vec2 ray=worldRay(uv);
     vec2 p=cabinPoint(uv);
+#ifdef B26
+    vec3 matte=brass(p,walnut(p));
+#else
     vec3 matte=brass(p,texture(plate,p/vec2(1672.,941.)).rgb);
+#endif
 #else
     vec2 ray=uv;
     vec2 p=uv*vec2(1672.,941.);
@@ -351,7 +367,14 @@ void main() {
     scene=min(scene,vec3(.83))+.17*(1.-exp(-max(vec3(0.),scene-.83)/.205));
 #endif
     scene=scene*(1.-flakes.a)+flakes.rgb;
+#ifdef B25
+    if (portal.z>0. || arcade.z>0.)
+        scene=underCover(scene,ray,p);
+#endif
     float lamp=.011*sin(2.3*time)+.005*cos(5.1*time)+.009*sin(.88*time);
+#ifdef B25
+    lamp+=.053*portal.z+.036*arcade.z+.012*portal.z*sin(metres*.537);
+#endif
     vec3 carriage=matte*(1.+lamp*vec3(1.,.86,.54));
     vec3 color=mix(carriage,scene,gap);
 #ifdef B21

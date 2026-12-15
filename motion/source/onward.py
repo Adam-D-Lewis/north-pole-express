@@ -67,7 +67,7 @@ class LibraryCabin(Cabin):
         return cv2.convertScaleAbs(mix)
 
 
-def picture_cache(cache, width, samples, seat):
+def picture_cache(cache, width, samples, seat, *, extra=()):
     """Include the derived motion in the key. An audio-only remix stays cheap."""
     key = sha256(str((width, samples, seat.folder.name)).encode())
     for values in (seat.keys, seat.eyes, seat.brass, seat.indices, seat.weights):
@@ -80,7 +80,7 @@ def picture_cache(cache, width, samples, seat):
             ".frag",
         } and not path.name.startswith("test_"):
             key.update(path.read_bytes())
-    for path in (TAKE, PROFILE, CLOTH, PILOT, ROOT / "mockups" / VIEWS["B19"]):
+    for path in (TAKE, PROFILE, CLOTH, PILOT, ROOT / "mockups" / VIEWS["B19"], *extra):
         key.update(path.read_bytes())
     path = cache / f"picture-{key.hexdigest()[:20]}"
     path.mkdir(parents=True, exist_ok=True)

@@ -22,6 +22,9 @@ from window_seat import (
 )
 
 VELOCITY = (VX, -VZ)
+THROUGH = ("B25", "B26", "B27")
+WITH_CABIN = ("B22", *THROUGH)
+WITH_EVENING = ("B21", *WITH_CABIN)
 HIGHLIGHTS = """#version 430 core
 uniform sampler2D image;
 out vec4 color;
@@ -35,6 +38,7 @@ void main(){
 PLUME = """#version 430 core
 uniform float time;
 uniform vec2 size,velocity;
+uniform vec4 course=vec4(0.,0.,1.,0.);
 uniform mat4 observer=mat4(1.);
 in vec3 base;
 in vec2 specs;
@@ -45,7 +49,7 @@ void main(){
     uv=p;
     scale=specs;
     vec3 q=base;
-    q.xz+=velocity*time;
+    q.xz=mat2(course.z,course.w,-course.w,course.z)*(q.xz+time*velocity+course.xy);
     q.x+=specs.x*(p.x-.5)*19.;
     q.y+=specs.x*(1.-p.y)*12.;
     q=(observer*vec4(q,1.)).xyz;
@@ -89,26 +93,41 @@ void main(){
 def program_source(name, edition="B20"):
     src = (SOURCE / name).read_text()
     defines = "#version 430 core\n#define B20"
-    if edition in ("B21", "B22"):
+    if edition in WITH_EVENING:
         defines += "\n#define B21"
         if name == "fjord.frag":
             src = src.replace(
                 "// B21 evening pass", (SOURCE / "evening.glsl").read_text()
             )
-    if edition == "B22":
+    if edition in WITH_CABIN:
         defines += "\n#define B22"
         if name == "fjord.frag":
             src = src.replace("// Cabin motion", (SOURCE / "cabin.glsl").read_text())
+    if edition in THROUGH:
+        defines += "\n#define B25"
+        if name == "fjord.frag":
+            src = src.replace(
+                "// Passing under cover", (SOURCE / "passage.glsl").read_text()
+            )
+    if edition in ("B26", "B27"):
+        defines += "\n#define B26"
+        if name == "fjord.frag":
+            src = src.replace(
+                "// Tunnel interiors", (SOURCE / "gallery.glsl").read_text()
+            )
+    if edition == "B27":
+        defines += "\n#define B27"
     return src.replace("#version 430 core", defines)
 
 
-def lamp_pools(lamps, extent=672):
+def lamp_pools(lamps, extent=672, *, stage=None):
     """Soft pools of light, evaluated in the same atlas as the cast shadows."""
-    size = (extent * 6, 2040)
+    dx, dz, w, h = stage or (extent - 182, 24, extent, 340)
+    size = (w * 6, h * 6)
     a = np.zeros((*size[::-1], 2), "f4")
     for x, y, z, w, lum in lamps:
-        u = (x + extent - 182) * 6
-        v = (z + 24) * 6
+        u = (x + dx) * 6
+        v = (z + dz) * 6
         sigma = w * 6 * 0.64
         x0, x1 = max(0, int(u - 4 * sigma)), min(size[0], int(u + 4 * sigma))
         y0, y1 = max(0, int(v - 4 * sigma)), min(size[1], int(v + 4 * sigma))
@@ -138,10 +157,14 @@ class Ride:
         *,
         ridges=None,
         extent=672,
+        travel=None,
     ):
         self.cabin = cabin
-        if (edition == "B22") != (cabin is not None):
-            raise ValueError("Supply the animated cabin only for B22")
+        self.travel = travel
+        if (edition in WITH_CABIN) != (cabin is not None):
+            raise ValueError(f"Only {WITH_CABIN} use the animated cabin")
+        if (edition in THROUGH) != (travel is not None):
+            raise ValueError(f"Only {THROUGH} use the railway and reflection pass")
         self.w, self.h = size = (width, width * 9 // 16)
         self.samples = samples
         self.seconds = seconds
@@ -169,16 +192,17 @@ class Ride:
             vertex_shader=program_source("miniatures.vert", edition),
             fragment_shader=program_source("miniatures.frag", edition),
         )
-        p["velocity"].value = VELOCITY
+        p["velocity"].value = VELOCITY if travel is None else (0, 0)
         p["size"].value = size
         p["moon"].value = 7
         p["heights"].value = 8
         p["pools"].value = 9
-        p["stage"].value = (extent - 182, 24, extent, 340)
-        if edition in ("B21", "B22"):
+        stage = (extent - 182, 24, extent, 340) if travel is None else world.stage()
+        p["stage"].value = stage
+        if edition in WITH_EVENING:
             from moonrise import KEY
 
-            p["sunKey"].value = KEY
+            p["sunKey"].value = KEY if travel is None else travel.leg.sun
         shapes = [(c.buffer(a), c.buffer(b)) for a, b in (stick(6), sphere(7, 5))]
         self.batches = []
         for tile in world.tiles:
@@ -204,8 +228,9 @@ class Ride:
                 )
             self.batches.append((tile, obj, count))
         self.batches.sort(key=lambda a: a[0].z0)
-        self.moon = c.depth_texture((extent * 20, 6800))
-        self.heights = c.depth_texture((extent * 8, 2720))
+        density = min(20, c.info["GL_MAX_TEXTURE_SIZE"] / max(stage[2:]))
+        self.moon = c.depth_texture(tuple(round(n * density) for n in stage[2:]))
+        self.heights = c.depth_texture(tuple(n * 8 for n in stage[2:]))
         self.heights.compare_func = ""
         self.moon.compare_func = "<="
         for i, tex in enumerate((self.moon, self.heights)):
@@ -219,12 +244,12 @@ class Ride:
             fb.release()
         self.moon.use(7)
         self.heights.use(8)
-        shape, lit = lamp_pools(world.pools, extent)
+        shape, lit = lamp_pools(world.pools, stage=stage)
         self.pool = texture(c, shape, 2, "f4", lit)
         self.pool.use(9)
         self.smoke = c.program(vertex_shader=PLUME, fragment_shader=WISPS)
         self.smoke["size"].value = size
-        self.smoke["velocity"].value = VELOCITY
+        self.smoke["velocity"].value = VELOCITY if travel is None else (0, 0)
         chimneys = np.array(sorted(world.smoke, key=lambda pt: -pt[2]), "f4")
         self.stacks = len(chimneys)
         if self.stacks:
@@ -283,8 +308,9 @@ class Ride:
             self.view[u].value = i
         self.view["passing"].value = 1
         self.view["size"].value = size
-        self.view["ride"].value = VELOCITY
-        if edition in ("B21", "B22"):
+        if travel is None:
+            self.view["ride"].value = VELOCITY
+        if edition in WITH_EVENING:
             from moonrise import Evening
 
             # A surveyed skyline belongs to the midpoint of the passage.
@@ -294,10 +320,20 @@ class Ride:
                 self.w,
                 self.view,
                 ridges=ridges,
-                at=seconds / 2 if ridges is not None else 21,
+                panorama=travel is not None and getattr(travel.leg, "panorama", False),
+                periodic_water=edition in ("B26", "B27"),
+                extended=edition in ("B26", "B27"),
+                at=travel.leg.ridge_time
+                if travel is not None
+                else (seconds / 2 if ridges is not None else 21),
             )
         if self.cabin is not None:
             self.cabin.install(c, self.view)
+        if travel is not None:
+            travel.install(self)
+            if hasattr(world, "axle"):
+                self.scenery["axle"].value = tuple(world.axle)
+                self.view["axle"].value = tuple(world.axle)
         self.quad = c.vertex_array(self.view, [])
         self.final = c.simple_framebuffer(size, 4, dtype="f1")
 
@@ -318,6 +354,9 @@ class Ride:
             self.cabin.expose(self, n)
         if self.artists is not None:
             self.artists.prepare(t, p)
+        if self.travel is not None and self.travel.prepare(self, t):
+            # The tunnel wall and the reflection fill the entire view.
+            return self.composite(t)
         self.accumulator.clear()
         self.reflected.use()
         self.reflected.clear(depth=1.0)
@@ -326,7 +365,10 @@ class Ride:
         p["pass"].value = 2
         p["subpixel"].value = (0, 0)
         p["lens"].value = (0, 0)
-        self.draw(b for b in batches if b[0].z1 - VZ * t > 32)
+        if self.travel is None:
+            self.draw(b for b in batches if b[0].z1 - VZ * t > 32)
+        else:
+            self.draw(batches)
         self.mirror.build_mipmaps()
         self.mirror.use(3)
         p["pass"].value = 3
@@ -336,6 +378,8 @@ class Ride:
             angle = j * 2.399963
             r = math.sqrt((0.168 + 0.75487766 * j) % 1)
             at = t + SHUTTER * ((j + 0.5) / self.samples - 0.5)
+            if self.travel is not None:
+                p["course"].value = self.travel.shutter[j]
             p["time"].value = at
             lens = (r * math.cos(angle), r * math.sin(angle))
             jitter = ((0.31 + 0.56984 * j) % 1 - 0.5, (0.143 + 0.819172 * j) % 1 - 0.5)
@@ -366,7 +410,7 @@ class Ride:
         self.bloom.render(vertices=3)
         self.glow.build_mipmaps()
         self.glow.use(4)
-        self.snow.p["time"].value = t
+        self.snow.p["time"].value = t if self.travel is None else self.travel.snow_time
         c.enable_only(gl.BLEND)
         c.blend_func = gl.ONE, gl.ONE_MINUS_SRC_ALPHA
         self.snow.color.use()
@@ -382,7 +426,14 @@ class Ride:
             self.shore["time"].value = t
             self.backdrop.render(vertices=6 * 480 * 128)
             self.relief.use(5)
+        return self.composite(t)
+
+    def composite(self, t):
         self.final.use()
+        self.ctx.enable_only(0)
+        self.matte.use(0)
+        if self.travel is not None:
+            self.travel.bind(self)
         self.view["time"].value = t
         self.exposure.use(1)
         self.snow.tex.use(2)

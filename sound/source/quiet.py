@@ -85,54 +85,8 @@ def render(path, *, onward=False):
         i = round(target * 200)
         hit = (i - 47 + np.argmax(level[i - 47 : i + 47])) / 200
         key = rng.uniform(0.89, 1.12)
-        click(
-            y,
-            hit + 0.008,
-            pan,
-            volume,
-            [
-                (96 * key, 0.062, 1),
-                (199 * key, 0.052, 0.56),
-                (365 * key, 0.036, 0.24),
-                (883, 0.017, 0.11),
-            ],
-            0.28,
-            102,
-            1342,
-            0.024,
-        )
-        # Use the same clock for the brass on the sill and its diminishing taps.
-        # Leave the later joint under the grazing scene to the wood alone.
         taps = LATCH if target == 15.94 or (target == 47.66 and not onward) else ()
-        joints.append(
-            Joint(float(hit), pan, volume, tuple(float(hit + dt) for dt, _ in taps))
-        )
-        if taps:
-            for dt, gain in taps:
-                click(
-                    y,
-                    hit + dt,
-                    0.59,
-                    gain,
-                    [(496, 0.045, 0.69), (987, 0.031, 0.57), (2382, 0.043, 0.15)],
-                    0.17,
-                    750,
-                    3700,
-                    0.005,
-                )
-        if target == 41.32:
-            for dt, gain in [(0.02, 0.0087), (0.118, 0.0045)]:
-                click(
-                    y,
-                    hit + dt,
-                    -0.64,
-                    gain,
-                    [(791, 0.12, 0.65), (1714, 0.067, 0.22), (2802, 0.143, 0.15)],
-                    0.14,
-                    1400,
-                    4200,
-                    0.004,
-                )
+        joints.append(contact(y, click, hit, pan, volume, key, taps, target == 41.32))
     # Broad early reflections, with no final limiter pumping on wheel pairs.
     y *= 0.96
     y *= (smooth(t, 0, 0.36) * (1.0 - smooth(t, seconds - 0.8, seconds)))[:, None]
@@ -140,3 +94,50 @@ def render(path, *, onward=False):
         raise ValueError("Check the carriage mix before encoding")
     sf.write(path, y, rate, subtype="PCM_24")
     return joints
+
+
+def contact(y, click, hit, pan, volume, key, taps, cup):
+    """A joint excites the fittings that are loose at this point in the ride."""
+    click(
+        y,
+        hit + 0.008,
+        pan,
+        volume,
+        [
+            (96 * key, 0.062, 1),
+            (199 * key, 0.052, 0.56),
+            (365 * key, 0.036, 0.24),
+            (883, 0.017, 0.11),
+        ],
+        0.28,
+        102,
+        1342,
+        0.024,
+    )
+    if taps:
+        for dt, gain in taps:
+            click(
+                y,
+                hit + dt,
+                0.59,
+                gain,
+                [(496, 0.045, 0.69), (987, 0.031, 0.57), (2382, 0.043, 0.15)],
+                0.17,
+                750,
+                3700,
+                0.005,
+            )
+    if cup:
+        for dt, gain in [(0.02, 0.0087), (0.118, 0.0045)]:
+            click(
+                y,
+                hit + dt,
+                -0.64,
+                gain,
+                [(791, 0.12, 0.65), (1714, 0.067, 0.22), (2802, 0.143, 0.15)],
+                0.14,
+                1400,
+                4200,
+                0.004,
+            )
+    return Joint(float(hit), pan, volume, tuple(float(hit + dt) for dt, _ in taps))

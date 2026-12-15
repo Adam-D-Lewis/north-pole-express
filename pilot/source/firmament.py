@@ -1,22 +1,32 @@
 """A backcloth of indigo wool, combed clouds, a little moon and auroral folds."""
 
-import numpy as np
-import cv2 as cv
 import math
+
+import cv2 as cv
+import numpy as np
 
 # One sky for Mo i Rana and the window renderer. Coordinates are at 1280 × 720.
 MOON = (310.0, 112.0)
 
 
-def field(rng, h, w, sx, sy=None):
+def field(rng, h, w, sx, sy=None, *, periodic=False):
     a, b = max(2, round(w / sx)), max(2, round(h / (sy or sx)))
-    return cv.resize(rng.normal(0.0, 1.0, (b, a)).astype("f4"), (w, h), interpolation=cv.INTER_CUBIC)
+    samples = rng.normal(0.0, 1.0, (b, a)).astype("f4")
+    if periodic:
+        # The moving seat can see across a tile boundary at any angle.
+        # Interpolate across the far edge of the noise lattice itself.
+        x, y = np.meshgrid(
+            (np.arange(w, dtype="f4") + 0.5) * a / w - 0.5,
+            (np.arange(h, dtype="f4") + 0.5) * b / h - 0.5,
+        )
+        return cv.remap(samples, x, y, cv.INTER_CUBIC, borderMode=cv.BORDER_WRAP)
+    return cv.resize(samples, (w, h), interpolation=cv.INTER_CUBIC)
 
 
-def wavelets():
+def wavelets(*, periodic=False):
     r = np.random.default_rng(4587)
     return sum(
-        field(r, 1536, 1536, w, h) * s
+        field(r, 1536, 1536, w, h, periodic=periodic) * s
         for w, h, s in [(3, 1, 0.536), (7, 1.91, 0.66), (16, 3.1, 0.42), (29, 4, 0.412)]
     )
 
@@ -67,7 +77,6 @@ def fleecy(rng, x, y, R):
 
 
 def flare(bg, x, y, size, energy, c):
-    h, w = bg.shape[:2]
     r = round(max(2.4, size) * 5.5)
     l = max(0, int(x) - r)
     top = max(0, int(y) - r)
@@ -175,7 +184,7 @@ class Sky:
         bg = bg * (1.0 - rim[:, :, None]) + moon * rim[:, :, None]
         bg += light[:, :, None] * color([0.44, 0.43, 0.54]) * (1.0 + 2.0 * glow(r / 72.0))[:, :, None]
         self.base = bg
-        self.thread = field(rng, 226, round(1312), 28.0, 1.1)
+        self.thread = field(rng, 226, 1312, 28.0, 1.1)
         self.spectra = []
         for j in range(3):
             self.spectra.append(

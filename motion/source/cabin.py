@@ -42,16 +42,32 @@ def camera(height, pitch, roll):
     return m
 
 
-def frames_for(track, first, count, width, *, onward=False):
+def frames_for(track, first, count, width, *, onward=False, passage=None):
+    if passage is not None:
+        joints = passage["render"](track)
+        return sample_ride(track, first, count, width, joints, passage["LENGTH"], True)
     joints = run_path(str(ROOT / "sound/source/quiet.py"))["render"](
         track, onward=onward
     )
-    data, rate = sf.read(track)
-    if rate != 48000 or data.shape != ((90 if onward else SECONDS) * rate, 2):
+    return sample_ride(
+        track, first, count, width, joints, 90 if onward else SECONDS, onward
+    )
+
+
+def sample_ride(
+    track, first, count, width, joints, duration, brass_sound, *, drive=None
+):
+    data, rate = sf.read(drive or track)
+    if rate != 48000 or data.shape != (duration * rate, 2):
         raise ValueError("Expected the complete stereo carriage recording")
     _, eyes, fabric = responses(data, joints)
-    if onward:
+    if brass_sound:
         # Only the wheels drive the suspension. Mix the close brass afterwards.
+        if drive is not None:
+            del data
+            data, rate = sf.read(track)
+            if rate != 48000 or data.shape != (duration * rate, 2):
+                raise ValueError("Expected the complete stereo carriage recording")
         run_path(str(ROOT / "sound/source/latch.py"))["add_latches"](data, joints)
         if not np.isfinite(data).all() or np.max(np.abs(data)) > 0.75:
             raise ValueError("Check the carriage mix before encoding")

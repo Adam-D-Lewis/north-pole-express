@@ -290,6 +290,15 @@
     visitButtons[2].click();
     $("episode").scrollIntoView({ block: "start" });
   });
+  for (const cue of details.querySelectorAll('a[href^="#t="]')) {
+    cue.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      pause();
+      go(Number(cue.hash.slice(3)));
+      $("episode").scrollIntoView({ block: "start" });
+    });
+  }
   details.addEventListener("toggle", () => {
     if (!details.open) pause();
     else {

@@ -24,6 +24,28 @@ vec2 cabinPoint(vec2 uv){
     return (q/size+.5)*vec2(1672.,941.);
 }
 
+#ifdef B26
+vec3 walnut(vec2 p){
+    // At the extremes the eye can see 12 more pixels of wood above or
+    // below the trim. Continue the grain, with the lower rim turning
+    // gently inwards at the far jamb. Keep the brass fittings untouched.
+    vec2 dims=vec2(1672.,941.);
+    float outside=max(.5-p.y,p.y-940.5);
+    vec3 wood=texture(plate,p/dims).rgb;
+    if(outside<=0.)return wood;
+    float edge=1.-exp(-.086*outside);
+    vec2 q=p;
+    if(p.y<.5)q.y=.5+2.3*edge;
+    else {
+        q.y=940.5-6.6*edge;
+        q.x+=outside*.17*brush(1110.,1515.,p.x);
+    }
+    vec3 grain=textureLod(plate,q/dims,0.).rgb;
+    float shade=1.-.46*edge+.036*edge*noise(p*vec2(.37,.92));
+    return mix(wood,grain,.81)*shade;
+}
+#endif
+
 vec3 thumbpiece(vec2 p,float angle,vec3 still){
     // The top of the lever comes forward 16 mm, then bends down at the lip.
     // Intersect the ray with each of the two faces after hinge rotation.
@@ -63,6 +85,11 @@ void hem(vec2 p,vec2 offset,inout vec4 wool,inout float shade){
     if(p.y<403.)return;
     // Two fully lit poses from Cycles. The rest of the panel stays fixed.
     // Interpolate coverage only during subpixel travel between close poses.
+#ifdef B26
+    // A longer drop of the right-hand curtain keeps its lower edge out
+    // of shot. Leave the tie and the swinging tassels at the same height.
+    if(p.x>1352.)p.y-=.047*max(0.,p.y-673.);
+#endif
     vec2 uv=vec2(p.x<160.?p.x:p.x-1352.,p.y-400.)/vec2(320.,544.);
     vec2 shadowUV=uv+offset*vec2(1.,944./544.);
     float level=max(.0,log2(float(textureSize(drapeA,0).x)/320.*1672./size.x));

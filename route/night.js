@@ -32,6 +32,75 @@ const visitTitles = [
   "Both mittens",
 ];
 const scene = [3390, 3435, 3480];
+const reviewEnd = scene[0] + 600;
+// Times in the ten-minute film. The map always shows the surveyed railway.
+const windowScenes = [
+  [
+    112,
+    121,
+    "A sleigh team is painted along the tunnel boards. Watch the parcels pass first. The reindeer follow on a gold trace.",
+  ],
+  [
+    214,
+    230,
+    "Our own locomotive rounds a timber trestle and slips under the mountain. Watch for the same roofed shelters when our carriage reaches the bridge.",
+  ],
+  [
+    230,
+    260,
+    "Look back at the red barn as we turn right. Our carriage passes under the two wooden snow shelters we saw across the valley.",
+  ],
+  [
+    260,
+    273,
+    "The track eases left. Ahead, the lanterns on the tunnel mouth mark the same spot where our engine disappeared.",
+  ],
+  [
+    273,
+    280,
+    "Under the hill, a painted winter rose passes our window. The engine reached this portal about 47 seconds before us.",
+  ],
+  [
+    280,
+    291,
+    "The trees open up. We finish the turn back to the left and face along the mapped railway again.",
+  ],
+  [
+    304,
+    346,
+    "The glass reflects the opposite seats. Watch the seven paper stars lift from their strings, then look for the same pattern beyond the stone arches.",
+  ],
+  [
+    398,
+    405,
+    "A humpback and her calf swim under a painted night sky. Look for the lighthouse on the tunnel wall and again on the shore.",
+  ],
+  [
+    424,
+    438,
+    "The green engine comes into view across the water. It passes over the stone arches on its way to a short tunnel.",
+  ],
+  [
+    438,
+    467,
+    "Our carriage follows the same bend. Watch for the far side of the lighthouse island as the low green rail crosses the sill.",
+  ],
+  [
+    467,
+    479,
+    "We steer left. The moon drifts across the glass as our carriage approaches the far end of the viaduct.",
+  ],
+  [
+    479,
+    484,
+    "Our window reaches the green portal about 45 seconds after the engine. The track continues turning left under the hill.",
+  ],
+  [
+    485,
+    495,
+    "Look just above the snowy bank between two small berry bushes. A curled fox lifts its head as our window draws level.",
+  ],
+];
 const gold = "#f5c485",
   cream = "#fff2dc",
   mint = "#a2dfdb",
@@ -58,7 +127,7 @@ const railClock = [
   [scene[2], 670.164],
   [3540, 674.23],
   [3765, 685.5],
-  [3990, 704],
+  [reviewEnd, 704],
   [4080, 709.912],
   [4230, 720.65],
   [harbor, rail.end],
@@ -412,7 +481,16 @@ function polarMap(g, w, h, k, t) {
     const r = (90 - l) * 111.195 * scale;
     circle(g, xx, yy, r, "transparent", "#6296a44f");
     if (l > 65)
-      label(g, l + "° N", xx - r * 0.466, yy + r * 0.885 - 7, "right", "#96b9c5", "11px Arial", false);
+      label(
+        g,
+        l + "° N",
+        xx - r * 0.466,
+        yy + r * 0.885 - 7,
+        "right",
+        "#96b9c5",
+        "11px Arial",
+        false,
+      );
   }
   for (const ring of coast) {
     g.beginPath();
@@ -613,7 +691,8 @@ function chart(t, k, eye) {
       right = w - 10,
       baseline = h * 0.52;
     const project = (time) => left + ((right - left) * (time - harbor)) / (duration - harbor);
-    chartTarget = (x) => Math.round(lerp(harbor, duration, clamp((x - left) / (right - left), 0, 1)));
+    chartTarget = (x) =>
+      Math.round(lerp(harbor, duration, clamp((x - left) / (right - left), 0, 1)));
     line(
       g,
       [
@@ -758,7 +837,7 @@ const stops = [
   [3481, "Finneid"],
   [3540, "Fauske"],
   [3765, "Valnesfjord"],
-  [3990, "Oteråga"],
+  [reviewEnd, "Oteråga"],
   [4080, "Tverlandet"],
   [4230, "Mørkved"],
   [harbor, "Bodø harbor"],
@@ -790,7 +869,8 @@ function jumpButton(parent, time, name, subtitle, details) {
   }
   button.addEventListener("click", () => {
     go(time);
-    if (window.matchMedia("(max-width:800px)").matches) $("episode").scrollIntoView({ block: "start" });
+    if (window.matchMedia("(max-width:800px)").matches)
+      $("episode").scrollIntoView({ block: "start" });
   });
   $(parent).append(button);
   return button;
@@ -810,7 +890,8 @@ const visitButtons = visits.map(([a, b, place], i) => {
   return jumpButton("visits", a, visitTitles[i], clock(a), place + " · " + (b - a) + " s");
 });
 const visited = visits.reduce((s, [a, b]) => s + b - a, 0);
-$("visittime").textContent = Math.floor(visited / 60) + " min " + (visited % 60) + " s on the glass";
+$("visittime").textContent =
+  Math.floor(visited / 60) + " min " + (visited % 60) + " s on the glass";
 let current = scene[1],
   whole = false,
   playing = false,
@@ -823,6 +904,9 @@ function show() {
   const ch = iChapter(t);
   const visit = visits.findIndex(([a, b]) => t >= a && t < b);
   const b24 = t >= scene[0] && t <= scene[2];
+  const review = t >= scene[0] && t < reviewEnd;
+  const offset = t - scene[0];
+  const shot = review && side === 1 && windowScenes.find(([a, b]) => offset >= a && offset < b);
   const location = stops.findLast(([a]) => t >= a)[1];
   const episode = $("episode");
   episode.classList.toggle("magic", visit >= 0);
@@ -839,12 +923,13 @@ function show() {
     place = visitTitles[visit];
     prose = action;
   } else if (b24) {
-    banner = "B24 · Near Finneid · Rail km " + k.toFixed(1);
     prose =
       "Between two tunnels, the right window opens over the lake. Five real ridge profiles frame a miniature village, a separate viaduct and a lantern-lit landing.";
     if (side === -1)
       prose =
         "Across the aisle, a low ridge interrupts the sight line. Switch back to the right window for the eastward view over Nervatnet used in the miniature.";
+  } else if (shot) {
+    prose = shot[2];
   } else if (t >= 10440) {
     prose =
       "The whistle and the reindeer have gone quiet. Leave the last six minutes for the carriage settling at the platform, slow breath and falling snow.";
@@ -860,14 +945,28 @@ function show() {
   } else if (t >= 3765 && t < 3788) {
     prose =
       "A second opening on our right near Valnesfjord. Compare the two windows as the track curls along the shore, then swing back to the hills.";
+  } else if (review && side === 1 && t >= 3788 && t < 3874) {
+    prose =
+      "The track bends back toward the light. The miniature widens this glimpse of water for the lighthouse. Watch the moon and its reflection move together.";
+  } else if (review && side === 1 && t >= 3874) {
+    prose =
+      "Compare the skyline above the fox and mill with the high ground on this side of the line. The miniature softens the turns and adds its own stream.";
   } else if (t > scene[2] && t < harbor) {
     prose =
-      "The line swings west after Fauske. The right window turns toward the hills. Save the broad fjord on the opposite side for a reflection or a glance across the aisle.";
+      "The line swings west after Fauske. Our window turns toward the hills. Look left to compare the broad fjord across the aisle with the view on our right.";
   } else if (t >= 180 && t < 1440) {
     prose =
       "The track follows the changing valley up from Mo i Rana. Keep the river glimpses between trees and let the spruce thin as we climb toward the plateau.";
   }
-  episode.textContent = banner;
+  episode.textContent = review ? "B27 · Rail km " + k.toFixed(1) : banner;
+  if (review) {
+    const stamp = clock(offset).slice(3);
+    const link = document.createElement("a");
+    link.href = document.querySelector(".watch").href + "#t=" + offset;
+    link.textContent = "Play " + stamp;
+    link.setAttribute("aria-label", "Play B27 from " + stamp + " in the right window");
+    episode.append(link);
+  }
   $("place").textContent = place;
   $("notes").textContent = prose;
   $("stamp").textContent = clock(t);
@@ -952,7 +1051,7 @@ $("side").addEventListener("click", () => {
   whole = false;
   repaint();
 });
-$("landing").addEventListener("click", () => go(scene[1]));
+$("landing").addEventListener("click", () => go(scene[0]));
 $("extent").addEventListener("click", () => {
   stop();
   if (whole && current > harbor) go(harbor);
@@ -992,6 +1091,7 @@ function openCue() {
   if (/^pip-[1-5]$/.test(id)) go(visits[Number(id.at(-1)) - 1][0]);
   else if (id === "peak") go(1560);
   else if (id === "b24") go(scene[1]);
+  else if (["b25", "b26", "b27"].includes(id)) go(scene[0]);
   else if (id === "pole") go(arrival);
   else if (/^t=\d+$/.test(id)) go(Number(id.slice(2)));
 }

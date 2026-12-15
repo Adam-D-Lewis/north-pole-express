@@ -257,6 +257,13 @@ h3 {
 #episode.magic {
   color: var(--mint);
 }
+#episode a {
+  margin-left: auto;
+  font: 13px var(--clock);
+  white-space: nowrap;
+  letter-spacing: normal;
+  text-transform: none;
+}
 .sketch {
   margin: 14px 0 19px;
   min-height: 138px;
@@ -858,10 +865,12 @@ summary span {
     gap: 3px;
   }
 }
-#curve {
+#curve,
+#bends {
   color: #d2e0df;
 }
-#curve summary {
+#curve summary,
+#bends summary {
   color: var(--gold);
 }
 .curve-section {
@@ -955,6 +964,119 @@ summary span {
   margin-top: 3px;
   font-size: 13px;
 }
+.bend-header,
+.bend-header nav,
+.headings {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.bend-header {
+  justify-content: space-between;
+  row-gap: 10px;
+}
+.bend-header nav {
+  gap: 6px;
+}
+.bend-header a,
+#run-bend,
+#speaker {
+  text-decoration: none;
+  color: var(--pearl);
+  border: 1px solid #486069;
+  border-radius: 6px;
+  padding: 7px 12px;
+}
+.bend-header [aria-current="true"],
+#run-bend {
+  color: var(--night);
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.bend-header a:hover,
+#run-bend:hover,
+#speaker:hover {
+  border-color: var(--pearl);
+}
+.headings span {
+  color: var(--mint);
+}
+.headings span + span {
+  color: var(--gold);
+}
+.headings span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.headings b,
+#film-time,
+#cues time {
+  font: 14px var(--clock);
+}
+.headings b {
+  color: var(--pearl);
+}
+#bends .diagram {
+  grid-template-columns: 0.9fr 1.4fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+#ride {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  display: block;
+  background: var(--night);
+  cursor: pointer;
+  border-radius: 12px;
+}
+#run-bend,
+#speaker {
+  min-width: 76px;
+  font-size: 14px;
+}
+#film-time {
+  color: var(--pearl);
+}
+#bend-time {
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  accent-color: var(--gold);
+}
+#cues {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 12px 0;
+}
+#cues button {
+  color: var(--dim);
+  text-align: left;
+  font-size: 13px;
+  border-top: 1px solid var(--rule);
+  padding: 8px 4px 6px;
+}
+#cues button:is(:hover, [aria-current="true"]) {
+  border-top-color: var(--gold);
+  color: var(--pearl);
+}
+#cues time {
+  color: var(--gold);
+  margin-bottom: 3px;
+  display: block;
+}
+#bend-note {
+  color: var(--pearl);
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 800px) {
   .diagram {
     grid-template-columns: 1fr;
@@ -979,5 +1101,37 @@ summary span {
   #locate {
     text-align: right;
     max-width: 40%;
+  }
+  #bends .diagram {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #bends .diagram div {
+    height: clamp(214px, 58vw, 292px);
+  }
+}
+@media (max-width: 540px) {
+  #cues {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #cues button {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  #cues time {
+    font-size: 12px;
+  }
+  #bends .sweep {
+    gap: 7px;
+  }
+  #run-bend,
+  #speaker,
+  .bend-header a {
+    font-size: 13px;
+    min-width: 58px;
+    padding: 7px;
   }
 }

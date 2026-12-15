@@ -9,7 +9,11 @@ uniform sampler2DShadow moon;
 uniform sampler2D heights,pools;
 uniform vec4 stage;
 uniform vec2 velocity;
+uniform vec4 course=vec4(0.,0.,1.,0.);
 uniform float time;
+#ifdef B26
+uniform vec4 lampAxis;
+#endif
 in vec3 position, N;
 in vec3 lightSpace;
 in vec2 overhead;
@@ -33,6 +37,36 @@ float fleck(vec2 uv) {
 float reveal(vec2 uv){
     vec2 v=min(uv,1.-uv);
     return min(v.x,v.y);
+}
+#endif
+
+#ifdef B27
+// Sawn fir viewed within arm's reach of the wall plate. The growth rings
+// follow each individual brace and bend around the darker core of a knot.
+vec3 heartwood(float lengthAndStain, bool red){
+    float seed=fract(lengthAndStain);
+    vec2 uv=faceCoord*vec2(.1*floor(lengthAndStain),.64);
+    float tint=fleck(uv*vec2(.81,3.4)+seed*71.);
+    float bark=fleck(uv*vec2(2.8,14.)+seed*11.);
+    vec2 k=uv-vec2((.18+.64*seed)*.1*floor(lengthAndStain),
+                   .14+.34*fract(seed*11.91));
+    k.x*=.44;
+    k.y+=.023*sin(7.1*k.x);
+    float knot=length(k);
+    float bend=.15*k.y*exp(-11.*knot)/(.023+knot);
+    float v=uv.y+bend+.037*tint+.009*bark
+            +.013*sin(uv.x*1.13+seed*52.)+.006*cos(uv.x*4.28);
+    float streak=fleck(vec2(.76*uv.x,19.1*v)+83.*seed);
+    float fibre=fleck(vec2(2.36*uv.x,67.1*v)+12.*seed);
+    float ring=smoothstep(.13,.98,sin(134.*v+2.41*streak+.96*bark));
+    float strand=.387+.33*tint+.36*streak+.21*fibre+.166*bark-.202*ring;
+    float burl=.46+.53*fract(seed*5.38);
+    strand*=1.-burl*(.58*exp(-sq(knot/.051))+.26*exp(-sq((knot-.066)/.012)));
+    float recess=smoothstep(.002,.076,reveal(faceCoord));
+    float wear=(1.-recess)*(.26+.72*bark)+.12*smoothstep(.7,.96,tint);
+    vec3 colour=mix(vec3(.321,.122,.052),vec3(.556,.263,.111),seed);
+    if(red)colour=mix(vec3(.202,.042,.027),vec3(.468,.114,.051),seed);
+    return mix(colour,vec3(.703,.435,.21),.29*wear)*strand*(.8+.2*recess);
 }
 #endif
 
@@ -63,8 +97,49 @@ uniform int pasture;
 uniform vec4 marks[3],hooves[3];
 uniform vec2 crops[3];
 uniform float unit;
+uniform vec3 den;
+uniform vec2 slope;
+
+vec3 nest(vec3 p,vec3 c){
+    vec3 q=p-den;
+    if(abs(q.x)>14. || abs(q.z)>9.)return c;
+    mat2 local=mat2(slope.x,-slope.y,slope.y,slope.x);
+    vec2 r=local*q.xz;
+    // The silvery rim of snow around the bed and a trail curving up the bank.
+#ifdef B26
+    float bed=length(r/vec2(344.,172.))/unit;
+    c*=1.-vec3(.63,.55,.46)*exp(-bed*bed*1.06);
+    c+=vec3(.041,.064,.093)*exp(-sq((bed-1.29)*6.4));
+    if(r.x>.82 && r.x<6.8){
+        float stepNo=floor((r.x-.82)/.394);
+        float heel=1.017+.394*stepNo;
+        vec2 paw=r-vec2(heel,-.21-.102*sq(heel-.83)+.087*cos(3.14159*stepNo));
+        float imprint=exp(-sq(paw.x/.102)-sq(paw.y/.134));
+        c*=1.-.52*imprint*(1.-smoothstep(4.,6.8,r.x));
+    }
+#else
+    float bed=length(r/vec2(3.12,1.39));
+    c*=1.-vec3(.67,.59,.41)*exp(-bed*bed*1.24);
+    c+=vec3(.084,.101,.128)*exp(-sq((bed-1.17)*9.));
+    if(r.x>2.6 && r.x<12.8){
+        float stepNo=floor((r.x-2.6)/.78);
+        vec2 paw=r-vec2(3.+.78*stepNo, -.78-.062*sq(r.x-2.44)+.28*cos(3.14159*stepNo));
+        float imprint=exp(-sq(paw.x/.208)-sq(paw.y/.257));
+        c*=1.-.51*imprint*(1.-smoothstep(8.,12.8,r.x));
+    }
+#endif
+    vec2 ray=local*sunKey;
+    float h=-r.y/ray.y;
+    vec2 px=vec2(512.+(r.x+ray.x*h)/unit,543.-(q.y+h)/unit);
+    if(px.x>135. && px.x<899. && px.y>98. && px.y<558.){
+        float shade=textureLod(herd,px/vec2(1024.,576.),clamp(h*.74+2.83,2.,5.1)).a;
+        c*=1.-vec3(.47,.35,.21)*shade;
+    }
+    return c;
+}
 
 vec3 contact(vec3 p,vec3 c){
+    if(pasture==2)return nest(p,c);
     // Project the actual moving coat, ears and antlers down onto the local snow, including the
     // changes in silhouette during the head lift.
     if(pasture==0 || p.x< -340. || p.x> -300. || p.z<65. || p.z>88.)return c;
@@ -102,8 +177,9 @@ void main(){
     if(position.y < -13.8) discard;
     vec3 p=position;
     vec3 n=normalize(N);
-    vec3 look=normalize(vec3(-time*velocity.x,0.,-time*velocity.y)-p);
-    float d=p.z+time*velocity.y;
+    vec2 shift=time*velocity+course.xy;
+    vec3 look=normalize(vec3(-shift.x,0.,-shift.y)-p);
+    float d=dot(p.xz+shift,course.wz);
     int m=int(pigment.x+.5);
     float seed=pigment.y;
     float direct=max(0.,dot(n,normalize(vec3(sunKey.x,1.,sunKey.y))));
@@ -183,6 +259,53 @@ void main(){
         if(m==17)c=vec3(2.84,.16,.049);
         if(m==18)c=vec3(.084,1.63,.77);
         if(m==19)c=vec3(2.38,1.46,.54);
+#ifdef B27
+    } else if(m>=40 && m<=44){
+        float mottling=fleck(vec2(p.x+p.z,p.y)*6.471);
+        float speck=fleck(vec2(p.x-p.z,p.y)*21.8);
+        if(m==40||m==43){
+            vec3 plank=heartwood(seed,m==43);
+            c=plank*(.64+.26*sky+.167*n.y+.46*lit+.18*warmth);
+            c+=vec3(.038,.064,.123)*(.38+.69*sky+.34*edge);
+            c+=glow*warmth*(.16+.24*plank.r);
+        }else if(m==41){
+            float rings=sin(82.*length(faceCoord-vec2(.35,.47))+.83*mottling);
+            c=vec3(.379,.185,.096)*(.57+.29*sky+.232*lit+.069*rings+.169*speck);
+            c+=vec3(.018,.039,.063)+.19*glow*warmth;
+        }else if(m==42){
+            c=mix(vec3(.028,.032,.059),vec3(.108,.136,.176),.36*mottling+.29*speck);
+            c+=vec3(.081,.11,.167)*(.42*n.y+.42*edge+.23*sun+.35*gloss);
+            c+=honey*(.147*warmth+.19*smoothstep(.68,.98,mottling)*speck);
+        }else{
+            hot=true;
+            c=vec3(1.33,.706,.209)*(.81+.153*speck+.26*seed);
+        }
+#endif
+#ifdef B26
+    } else if(m>=32 && m<=39){
+        // Stove enamel, hammered brass and lacquered coachwork. Keep
+        // contrasts in the rims and pinstriping at the far side of a bay.
+        float glint=pow(max(0.,dot(n,normalize(look+vec3(.63,1.,-.12)))),12.);
+        c=vec3(.024,.044,.068);
+        if(m==33)c=vec3(.018,.283,.209);
+        if(m==34)c=vec3(.497,.049,.047);
+        if(m==35)c=vec3(.897,.266,.042);
+        if(m==36)c=vec3(.933,.62,.232);
+        if(m==37)c=vec3(.63,.69,.741);
+        c*=.67+.23*sky+.33*lit+.196*seed+.154*edge;
+        c+=vec3(.036,.061,.108)*sky+glint*vec3(.376,.362,.299)+.062*n.y;
+        c=max(c,vec3(.028,.033,.046));
+        if(m==36)c+=honey*(.23*edge+.14*sky);
+        if(m==38){
+            hot=true;
+            c=mix(vec3(.724,.306,.109),vec3(1.623,.964,.391),seed);
+            c*=.6+.423*smoothstep(.01,.21,reveal(faceCoord));
+        }
+        if(m==39){
+            hot=true;
+            c=vec3(4.67,2.89,.83);
+        }
+#endif
     } else if(m==1){
         c=mix(vec3(.29,.027,.042),vec3(.92,.071,.042),.29+.48*sky+.18*seed);
         c+=honey*(.33*lit+.083*edge)+.56*gloss;
@@ -268,7 +391,7 @@ void main(){
                 c=mix(vec3(.169,.107,.074),vec3(.693,.471,.202),grit*.42+.22*stain+.2*sun);
                 c+=honey*(.52*gloss+.28*lit+.24*edge);
             } else if(m==30) {
-                c=vec3(1.41,.792,.294)*(.976+.07*grit);
+                c=vec3(1.11,.656,.215)*(.976+.07*grit);
                 hot=true;
             } else if(m==28){
                 c=vec3(.108,.047,.046)*(.62+.41*stain);
@@ -284,6 +407,19 @@ void main(){
         vec2 u=vec2(p.x+p.z*.63,p.y);
         float dent=fleck(u*3.72)+.57*fleck(u*10.4);
         c*=.72+dent*.319+.089*grain;
+    }
+#endif
+#ifdef B26
+    if(m<32 && dot(lampAxis.zw,lampAxis.zw)>.5){
+        vec2 delta=p.xz-lampAxis.xy;
+        float ahead=dot(delta,lampAxis.zw)-8.2;
+        if(ahead>0. && ahead<46.){
+            float side=dot(delta,vec2(lampAxis.w,-lampAxis.z));
+            float r=1.37+.207*ahead;
+            float w=exp(-(sq(side)+sq(p.y-1.79+.144*ahead))/sq(r));
+            w*=1.-smoothstep(8.,46.,ahead);
+            c+=w*vec3(.64,.341,.137)*(.46+.43*sky);
+        }
     }
 #endif
     float mist=smoothstep(21.,229.,d);

@@ -69,7 +69,7 @@ def click(y, when, pan, level, tones, roughness, lo, hi, decay):
     add(y, pk(mix) * level, pan, when)
 
 
-def bed(secs, moving):
+def bed(secs, moving, *, wheels=None):
     n = secs * rate
     t = np.arange(n) / rate
     y = np.zeros((n, 2))
@@ -114,17 +114,21 @@ def bed(secs, moving):
         == "3319448a22e30ee1ca36a4c5ef98e14e062077b1c985ce166e80ebf6a0df30b5"
     )
     x, sr = sf.read(SOURCE)
-    if moving:
-        path = 7.15 + 0.861 * t
-        srcgain = np.ones_like(t)
+    if wheels is not None:
+        v = wheels(x, sr, t)
+        srcgain = 1.0
     else:
-        velocity = 0.46 + 0.43 * smooth(t, 12, 31)
-        path = 142.6 + np.cumsum(velocity) / rate
-        srcgain = smooth(t, 13.3, 28) ** 0.73
-    ix = path * sr
-    i = ix.astype(int)
-    v = x[i] + (x[i + 1] - x[i]) * (ix - i)
-    del ix, i
+        if moving:
+            path = 7.15 + 0.861 * t
+            srcgain = np.ones_like(t)
+        else:
+            velocity = 0.46 + 0.43 * smooth(t, 12, 31)
+            path = 142.6 + np.cumsum(velocity) / rate
+            srcgain = smooth(t, 13.3, 28) ** 0.73
+        ix = path * sr
+        i = ix.astype(int)
+        v = x[i] + (x[i + 1] - x[i]) * (ix - i)
+        del ix, i
     softened = filt(v, 58, 4200)
     # Keep the high double rhythm clear of the speaker's register but reduce mid-frequency boxiness.
     for center, q, strength in (
@@ -321,15 +325,15 @@ def foyer(y):
         )
 
 
-def release(moving, output_dir, *, continuous_seconds=None):
+def release(moving, output_dir, *, continuous_seconds=None, wheels=None):
     """Keep one unbroken take for a longer ride, or make the original sketches."""
     if continuous_seconds is not None:
-        if not moving or not 30 <= continuous_seconds <= 260:
+        if not moving or not (30 <= continuous_seconds <= 260 or wheels is not None):
             raise ValueError("Choose 30–260 seconds of the moving carriage recording")
         seconds = continuous_seconds
     else:
         seconds = 66 if moving else 60
-    y = bed(seconds, moving)
+    y = bed(seconds, moving, wheels=wheels)
     if not moving:
         foyer(y)
     t = np.arange(len(y)) / rate

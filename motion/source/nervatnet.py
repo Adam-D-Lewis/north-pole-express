@@ -92,7 +92,7 @@ def stand(at, depth):
     return vec(x, coast(x, z), z)
 
 
-def point(world):
+def point(world, stand=stand):
     rng = random.Random(146813)
     u = rng.uniform
     for j, (t, d, h, w) in enumerate(
@@ -432,7 +432,7 @@ def design():
     world = Set("B21")
     world.landscape(coast, -10, 104, 168)
     skerries(world)
-    woods(world)
+    woods(world, stand)
     walkway(world)
     fishing_village(world)
     point(world)

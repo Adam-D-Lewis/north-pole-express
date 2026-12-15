@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="night.css" />
     <script defer src="survey.js"></script>
     <script defer src="night.js"></script>
+    <script defer src="alignment.js"></script>
+    <script defer src="bends.js"></script>
     <script defer src="curve.js"></script>
   </head>
   <body>
@@ -41,12 +43,12 @@
           </div>
         </div>
         <div class="headnote">Route &amp; elevation study<br />Proposed film clock</div>
-        <button type="button" id="landing" title="Select the B24 stretch on the map">Find B24</button>
-        <a class="watch" href="../motion/B24-nervatnet.mp4"
+        <button type="button" id="landing" title="Find the opening lake in B27">Find B27</button>
+        <a class="watch" href="../motion/B27-across-the-sound.mp4"
           ><svg aria-hidden="true" fill="currentColor" width="13" height="14" viewBox="0 0 13 14">
             <path d="M1 1L12 7 1 13Z" />
           </svg>
-          Watch B24 <b>1:30</b></a
+          Watch B27 <b>10:00</b></a
         >
       </header>
       <noscript
@@ -94,7 +96,13 @@
               title="Play the route at one minute per second"
               aria-label="Play route at 60 times normal speed"
             >
-              <svg width="19" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg
+                width="19"
+                height="18"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                aria-hidden="true"
+              >
                 <path d="M5 3L17 10 5 17Z" />
               </svg>
             </button>
@@ -123,6 +131,50 @@
         </div>
         <nav id="visits" aria-label="Show Pip’s performance on the map"></nav>
       </section>
+      <details id="bends">
+        <summary>B27 <span>·</span> Follow our carriage through the turns</summary>
+        <div class="curve-section">
+          <div class="bend-header">
+            <nav aria-label="Choose a crossing">
+              <a href="#trestle">Timber trestle</a>
+              <a href="#viaduct">Stone viaduct</a>
+            </nav>
+            <div class="headings">
+              <span>Our carriage <b id="seat-heading"></b></span>
+              <span>Engine <b id="engine-heading"></b></span>
+            </div>
+          </div>
+          <div class="diagram">
+            <div>
+              <canvas
+                id="consist"
+                role="img"
+                aria-label="Our seat and engine on the model track"
+              ></canvas>
+            </div>
+            <video id="ride" aria-label="Right window in B27" playsinline preload="none"></video>
+          </div>
+          <div class="sweep">
+            <button type="button" id="run-bend">Play</button>
+            <output id="film-time" for="bend-time"></output>
+            <input id="bend-time" type="range" aria-label="Time in B27" />
+            <button type="button" id="speaker">Mute</button>
+          </div>
+          <nav id="cues" aria-label="Jump to a moment on the crossing">
+            <button type="button">Engine in sight</button>
+            <button type="button">Engine enters tunnel</button>
+            <button type="button">We cross the bridge</button>
+            <button type="button">We enter tunnel</button>
+            <button type="button">Back on course</button>
+          </nav>
+          <p id="bend-note"></p>
+          <p class="hint">
+            The amber fan shows the view 83° to our right. The engine runs 282 m ahead along the
+            model track. Both bends are invented for the film. Compare our window with the
+            <a href="#b27" id="survey-link">surveyed railway</a> at the end of the return turn.
+          </p>
+        </div>
+      </details>
       <details id="curve">
         <summary>Bodø <span>·</span> Test the view of the train ahead</summary>
         <div class="curve-section">
@@ -131,8 +183,9 @@
             <button id="locate" type="button">Go to Pip’s third visit</button>
           </div>
           <p>
-            Try three bends from the same seat. The amber fan shows the clear part of the right window.
-            The engine and coaches all follow one track. The miniature proportions are provisional.
+            Try three bends from the same seat. The amber fan shows the clear part of the right
+            window. The engine and coaches all follow one track. The miniature proportions are
+            provisional.
           </p>
           <div class="diagram">
             <div>
@@ -163,8 +216,10 @@
           <p id="outcome"></p>
           <p class="hint">
             Diagram only. The bend turns 105°. The engine is 234 m ahead of us with 18 m between
-            centres. We travel at 6.18 m/s. The estimate leaves 6% of the frame clear at each edge for
-            the curtains.
+            centres. We travel at 6.18 m/s. The estimate leaves 6% of the frame clear at each edge
+            for the curtains. The earlier <a href="#t=3606">valley trestle</a> and
+            <a href="#t=3815">stone viaduct</a> in B27 have 102° bends and three extra coaches
+            compared with B26. The engine is 282 m ahead of our window there.
           </p>
         </div>
       </details>
@@ -174,14 +229,14 @@
           <div>
             <h3>The film clock</h3>
             <p>
-              Drag the gold marker or choose a chapter or a visit from Pip. Play previews one minute per
-              second. Click a line on the map or the profile to move along it. Use the arrow keys on the
-              slider for individual seconds.
+              Drag the gold marker or choose a chapter or a visit from Pip. Play previews one minute
+              per second. Click a line on the map or the profile to move along it. Use the arrow
+              keys on the slider for individual seconds.
             </p>
             <p>
-              The railway follows the real line to Bodø. We compress the valleys and give a few views
-              more time. The dashed route beyond the harbor is imaginary. The steam train and all
-              timings belong to the film.
+              The railway follows the real line to Bodø. We compress the valleys and give a few
+              views more time. The dashed route beyond the harbor is imaginary. The steam train and
+              all timings belong to the film.
             </p>
             <p>
               <a href="../North%20Pole%20Express.md#the-night-run"
@@ -193,14 +248,20 @@
             <h3>Our seat</h3>
             <p>
               The amber fan shows the view 83° to the right of the train’s direction, measured over
-              about 200 m. Choose Look left to compare the opposite window. Hatching marks the edge of
-              the Norwegian terrain data. The profile uses railway kilometre references and a 50 m
-              terrain grid. Ground near bridges can be below the train. Gaps indicate covered sections.
+              about 200 m. Choose Look left to compare the opposite window. Hatching marks the edge
+              of the Norwegian terrain data. The profile uses railway kilometre references and a 50
+              m terrain grid. Ground near bridges can be below the train. Gaps indicate covered
+              sections.
             </p>
             <p>
-              The skyline sketch samples a coarser 200 m grid out to 25 km, with vertical scale adjusted
-              per view. It omits trees, buildings and earthworks. The B24 miniature uses finer contours
-              from a single eastward view and a fictional shoreline.
+              The skyline sketch samples a coarser 200 m grid out to 25 km, with vertical scale
+              adjusted per view. It omits trees, buildings and earthworks. The ten-minute film uses
+              seven finer terrain samples, starting with the view from
+              <a href="../motion/B24-nervatnet.mp4">B24</a>. The miniature adds two bends, a trestle
+              and a viaduct to this stretch of railway. Between 00:56:30 and 01:06:30, use the play
+              time above the place name to see the corresponding moment in B27. Follow the train at
+              the <a href="#trestle">trestle</a> or the <a href="#viaduct">viaduct</a> to see how
+              the miniature turns back onto a surveyed bearing.
             </p>
           </div>
           <div>
@@ -223,8 +284,8 @@
                 href="https://kartkatalog.geonorge.no/metadata/uuid/e25d0104-0858-4d06-bba8-d154514c11d2"
                 >DTM 50 – Historisk</a
               >
-              © Kartverket, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Polar
-              coastline adapted from
+              © Kartverket, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+              Polar coastline adapted from
               <a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/"
                 >Natural Earth</a
               >, public domain.

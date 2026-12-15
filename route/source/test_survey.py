@@ -5,7 +5,7 @@ import json
 import unittest
 
 import numpy as np
-from survey import ANGLE, HERE, ROOT, schedule
+from survey import ANGLE, HERE, ROOT, chainage, schedule
 
 
 class Route(unittest.TestCase):
@@ -30,7 +30,7 @@ class Route(unittest.TestCase):
         for a, b, _, _ in visits:
             self.assertGreater(a, last)
             self.assertGreater(b, a)
-            self.assertTrue(b <= 3390 or a >= 3480, "Keep the landing quiet")
+            self.assertTrue(b <= 3390 or a >= 3990, "B25 runs between Pip's visits")
             last = b
         self.assertLess(last, 174 * 60)
 
@@ -66,6 +66,81 @@ class Route(unittest.TestCase):
         bearing = np.rad2deg(np.arctan2(*delta) + ANGLE) % 360
         self.assertAlmostEqual(ridge["grid_bearing"], bearing, delta=0.4)
         self.assertTrue(r["covered"] and r["raised"])
+
+    def test_b26_horseshoe_and_incoming_view_share_an_origin(self):
+        sets = ROOT / "motion/source/sets"
+        original = json.loads((sets / "nordland.json").read_text())["fauske"]
+        sweep = json.loads((sets / "horseshoe.json").read_text())
+        for key in ("origin", "reference", "grid_bearing", "source"):
+            self.assertEqual(sweep[key], original[key])
+        # The cylindrical camera turns from -28 to +91 degrees. Allow the
+        # whole window, including the right jamb, at either end of the turn.
+        start, end, step = sweep["samples"]
+        x = np.arange(start, end + 1, step)
+        angle = np.rad2deg((x - 640) / (0.801 * 1280))
+        self.assertLess(angle[0], -28 - 32)
+        self.assertGreater(angle[-1], 91 + 32)
+        self.assertEqual(len(sweep["layers"]), 5)
+        for model, ref in zip(sweep["layers"], original["layers"]):
+            self.assertEqual(model["range"], ref["range"])
+            self.assertEqual(len(model["crest"]), len(x))
+            self.assertTrue(np.isfinite(model["crest"]).all())
+            # On the centreline the flat and cylindrical rays coincide.
+            mid = (640 - original["samples"][0]) // original["samples"][2]
+            self.assertAlmostEqual(
+                model["crest"][(640 - start) // step], ref["crest"][mid], delta=0.15
+            )
+
+    def test_b27_coast_and_return_face_the_surveyed_landscape(self):
+        profiles = json.loads((ROOT / "motion/source/sets/crossing.json").read_text())
+        r = self.rail
+        points = np.asarray([row[:2] for row in r["points"]])
+        km = r["start"] + np.arange(len(points)) * r["step"]
+        for name, second in (("sound", 429), ("valley", 490)):
+            view = profiles[name]
+            self.assertEqual(view["at"], second)
+            k = chainage(second)
+            self.assertEqual(k, view["reference"])
+            # Match the survey's 200 m baseline using the coarser offline map.
+            a, eye, b = np.array(
+                [np.interp([k - 0.1, k, k + 0.1], km, col) for col in points.T]
+            ).T
+            self.assertLess(np.linalg.norm(view["origin"] - eye), 1.0)
+            bearing = np.rad2deg(np.arctan2(*(b - a)) + ANGLE)
+            self.assertAlmostEqual(bearing, view["grid_bearing"], delta=0.5)
+            start, end, step = view["samples"]
+            self.assertEqual(len(view["layers"]), 5)
+            for layer in view["layers"]:
+                self.assertEqual(len(layer["crest"]), 1 + (end - start) // step)
+                self.assertTrue(np.isfinite(layer["crest"]).all())
+
+    def test_b25_viewpoints_follow_the_railway_clock(self):
+        profiles = json.loads((ROOT / "motion/source/sets/nordland.json").read_text())
+        r = self.rail
+        points = np.asarray([row[:2] for row in r["points"]])
+        km = r["start"] + np.arange(len(points)) * r["step"]
+        clock = [(90, 670.164), (150, 674.23), (375, 685.5), (600, 704.0)]
+        self.assertEqual(len(profiles), 6)
+        for name, data in profiles.items():
+            with self.subTest(name=name):
+                k = np.interp(data["at"], *zip(*clock))
+                self.assertAlmostEqual(k, data["reference"], delta=0.000051)
+                # Compare the source alignment with the coarser offline trace.
+                xy = [np.interp(k, km, col) for col in points.T]
+                self.assertLess(np.linalg.norm(data["origin"] - np.asarray(xy)), 1.5)
+                index = np.searchsorted(km, k)
+                along = points[index] - points[index - 1]
+                right = np.arctan2(*along) + ANGLE
+                self.assertGreater(
+                    np.cos(np.deg2rad(data["grid_bearing"]) - right), 0.99
+                )
+                start, end, step = data["samples"]
+                self.assertEqual(len(data["layers"]), 5)
+                for layer in data["layers"]:
+                    self.assertEqual(len(layer["crest"]), 1 + (end - start) // step)
+                    self.assertTrue(np.isfinite(layer["crest"]).all())
+                    near, far = layer["range"]
+                    self.assertTrue(near <= layer["distance"] < far)
 
 
 if __name__ == "__main__":

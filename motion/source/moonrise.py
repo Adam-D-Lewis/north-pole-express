@@ -12,6 +12,7 @@ from window_seat import ROOT, SOURCE, VX, VZ
 
 PILOT = ROOT / "pilot/source/firmament.py"
 CLOTH = SOURCE / "sets/curtains.png"
+HEADROOM = SOURCE / "sets/headroom.png"
 SKY = run_path(str(PILOT))
 MOON = SKY["MOON"]
 FOCAL = 1280 * 0.801
@@ -139,7 +140,7 @@ RIDGES = (
 )
 
 
-def ridge(layer, depth, peaks, *, at=21):
+def ridge(layer, depth, peaks, *, at=21, panorama=False):
     """A soft surface with its own crown, cap depth, seam and foothills.
 
     The mesh coordinates are in metres. The fabric coordinates are in stitch
@@ -181,7 +182,11 @@ def ridge(layer, depth, peaks, *, at=21):
     height = rise * (1 - q**1.18) - 25 * q
     thickness = 10 * variation(108) + np.sin(q * 2.87) * fold * 0.54 - q * 87
     z = depth + thickness * unit
-    p = np.stack((across * unit - VX * at, height * unit, z + VZ * at), -1)
+    if panorama:
+        angle = across / FOCAL
+        p = np.stack((z * np.sin(angle), height * unit, z * np.cos(angle)), -1)
+    else:
+        p = np.stack((across * unit - VX * at, height * unit, z + VZ * at), -1)
     d = rise - height
     # Smooth the normals at the scale of the felt. Keep irregularities in
     # the silhouette and light the actual raised crests.
@@ -237,10 +242,41 @@ def colour_texture(ctx, image):
     return tex
 
 
+def curtains(extended):
+    """Premultiply before filtering and joining the two Cycles crops."""
+
+    def load(path):
+        with av.open(str(path)) as f:
+            rgba = next(f.decode(video=0)).to_ndarray(format="rgba").astype("f4") / 255
+        rgba[:, :, :3] *= rgba[:, :, 3:]
+        return rgba
+
+    main = load(CLOTH)
+    if not extended:
+        return main
+    top = load(HEADROOM)
+    if top.shape != (60, 960, 4) or main.shape != (2832, 960, 4):
+        raise ValueError("Unexpected dimensions for upper curtain exposures")
+    alpha = np.linspace(1, 0, 12, dtype="f4")[:, None, None]
+    main[:12] += alpha * (top[48:] - main[:12])
+    return np.vstack((top[:48], main))
+
+
 class Evening:
     """The mountains cover only the lower half of a separate evening sky."""
 
-    def __init__(self, ctx, width, view, *, ridges=None, at=21):
+    def __init__(
+        self,
+        ctx,
+        width,
+        view,
+        *,
+        ridges=None,
+        at=21,
+        panorama=False,
+        periodic_water=False,
+        extended=False,
+    ):
         self.ctx = ctx
         # Retain the pilot's cloud shapes and stars even on a higher resolution
         # render. The old camera roll and pitch belong to the station shot.
@@ -249,14 +285,11 @@ class Evening:
             SKY["flare"](sky.base, x, y, r, amp * 0.91, (1, 0.824, 0.68))
         p = sky.pad
         self.heavens = colour_texture(ctx, sky.base[p : p + 360, p : p + 1280])
-        self.water = colour_texture(ctx, SKY["wavelets"]()[:, :, None])
+        waves = SKY["wavelets"](periodic=periodic_water)
+        self.water = colour_texture(ctx, waves[:, :, None])
         self.water.repeat_x = self.water.repeat_y = True
         self.water.anisotropy = 8.0
-        # Blender delivers a straight-alpha PNG. Filter premultiplied yarn.
-        with av.open(str(CLOTH)) as f:
-            rgba = next(f.decode(video=0)).to_ndarray(format="rgba").astype("f4") / 255
-        rgba[:, :, :3] *= rgba[:, :, 3:]
-        self.curtains = colour_texture(ctx, rgba)
+        self.curtains = colour_texture(ctx, curtains(extended))
         for sampler, unit in [
             ("evening", 6),
             ("surface", 11),
@@ -272,7 +305,7 @@ class Evening:
         hills["ride"].value = (VX, -VZ)
         self.meshes = []
         for i, (distance, peaks) in enumerate(RIDGES if ridges is None else ridges):
-            vertices, indices = ridge(i, distance, peaks, at=at)
+            vertices, indices = ridge(i, distance, peaks, at=at, panorama=panorama)
             if i == 4:
                 trees = tree_line(vertices)
             self.meshes.append(

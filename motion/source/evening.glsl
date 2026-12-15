@@ -2,6 +2,7 @@
 // exterior light in the B14 framing reference. Distances are world metres.
 uniform sampler2D evening, surface, textile, lightsNorth;
 uniform vec2 moonPosition;
+// Passing under cover
 
 vec3 skyTone(vec3 x) {
     vec3 col=sqrt(clamp((x*(2.51*x+.048))/(x*(2.43*x+.6)+.162),0.,1.));
@@ -11,6 +12,10 @@ vec3 skyTone(vec3 x) {
 
 vec3 dusk(vec2 uv) {
     vec2 px=uv*vec2(1280.,720.);
+#ifdef B25
+    vec3 green;
+    vec3 ink=wideSky(px,green);
+#else
     vec2 c=vec2(uv.x,uv.y*2.);
     vec3 ink=textureLod(evening,c,0.).rgb;
     vec2 ray=px/vec2(1280.,264.);
@@ -18,6 +23,7 @@ vec3 dusk(vec2 uv) {
                textureLod(lightsNorth,ray,2.7).rgb*.37+
                textureLod(lightsNorth,ray,4.1).rgb*.34;
     green*=1.-brush(185.,254.,px.y);
+#endif
     float star=brush(.086,.45,ink.r)*brush(33.,59.,length(px-moonPosition));
     ink+=ink*star*.13*sin(1.6*time+.041*px.x+.015*px.y);
     // A quieter part of the same evening, with the moon still above the
@@ -41,7 +47,12 @@ vec3 silk(vec2 uv) {
 #else
     float z=13.8*.801*size.x/(size.y*y);
 #endif
-    vec2 point=vec2((uv.x-.5)*z/.801,z)-ride*time;
+    vec2 point=vec2((uv.x-.5)*z/.801,z);
+#ifdef B25
+    point=mat2(course.z,-course.w,course.w,course.z)*point-course.xy;
+#else
+    point-=ride*time;
+#endif
     // Use the actual Mo i Rana wavelets. Filter their footprints at grazing
     // angles so the wave highlights near the horizon do not crawl.
     vec2 cell=(point+vec2(431.,0.))*vec2(6.77,5.06)+vec2(-.481,.635)*time;
@@ -96,6 +107,18 @@ vec3 silk(vec2 uv) {
     water+=vec3(1.,.787,.489)*path;
     float displace=.39*noise(vec2(c,b)+time*.032)+.49*ridge;
     water+=vec3(.067,.145,.198)*smoothstep(.429,.964,displace)*(.49+.128*c);
+#ifdef B25
+    if (axle.z>0.) {
+        // A line of aerated water where the scoops leave the stream.
+        vec2 p=point-axle.xz;
+        float phase=.234*(time-571.)+.021*sin(.94*(time-571.));
+        float spray=exp(-sq((p.x-2.5-.74*a)/1.46)-sq((p.y+.516*b)/1.71));
+        float wave=length((p-vec2(2.,0.))*vec2(.76,1.34));
+        float wash=exp(-wave*.217)*(.5+.5*cos(wave*3.4-24.*phase+.57*d));
+        float foam=.41*spray+.139*wash+.13*exp(-sq(p.x/3.8)-sq(p.y/1.51));
+        water+=vec3(.488,.621,.796)*foam*(.45+.67*smoothstep(-.43,.52,b+.82*a));
+    }
+#endif
     return water;
 }
 
@@ -152,7 +175,13 @@ void porcelain(vec2 p,vec3 source,inout float gap,inout vec3 ceramic) {
 vec3 woolCurtains(vec3 color,vec2 p,float lamp) {
     float x=min(p.x,1672.-p.x);
     if(x>147.)return color;
+#ifdef B26
+    // The upper loops extend 16 pixels beyond B14 at full lift.
+    vec2 dims=vec2(320.,960.);
+    vec2 uv=vec2(p.x<160.?p.x:p.x-1352.,p.y+16.)/dims;
+#else
     vec2 uv=vec2(p.x<160.?p.x:p.x-1352.,p.y)/vec2(320.,944.);
+#endif
     vec4 velvet=texture(textile,uv);
     // The cloth sits in front of the jamb and casts a penumbra on the wood.
     vec2 offset=vec2((p.x<160.?-1.:1.)*7.,-3.)/vec2(320.,944.);

@@ -8,6 +8,15 @@
       "seed": 21938847
     }
   },
+  "Fox25": {
+    "generation": {
+      "width": 1024,
+      "height": 576,
+      "length": 81,
+      "prompt": "Fixed full-body studio shot. A single beautiful handmade needle-felted red fox puppet lies curled up asleep with its chin on its fluffy white-tipped tail. It hears the quiet train. One ear pricks up, then the fox slowly raises just its head a little, opens its shiny dark bead eyes, blinks and looks curiously toward the camera. It stays lying in exactly the same place throughout. The long white-tipped tail stays curled on the ground in front of its tucked paws. Gentle natural lifelike movement in a classic miniature stop-motion Christmas film. Soft wool fibres, same little black nose, beautiful cream cheek fur, warm and blue rim light. The entire fox stays in frame. Perfectly plain solid green screen under and behind the fox throughout, no other objects. Locked camera, no zoom.",
+      "seed": 21938847
+    }
+  },
   "Calf18": {
     "puppet": {
       "name": "calf",

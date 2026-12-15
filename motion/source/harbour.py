@@ -2,6 +2,7 @@
 
 from math import atan, cos, hypot, pi, sin
 
+import numpy as np
 from bank import vec
 from miniatures import (
     BEAM,
@@ -268,6 +269,31 @@ def cottage(
         from joinery import house_details
 
         house_details(world, g, seed, w, d, peak, eave, pitch, festive, floors)
+        if getattr(world, "through", False):
+            # The passing train looks back at these walls from the
+            # opposite bank. Use the original footprint and roof pitch.
+            reverse = Model(g.at((0, 0, d)), seed + 309, yaw + pi, scale)
+            for x in np.linspace(-w + 0.184, w - 0.184, 29):
+                height = peak - abs(x) * pitch
+                reverse.box((x, height * 0.5, -0.039), (0.297, height, 0.116), color)
+            for floor in range(floors):
+                y = 2.14 + floor * 3.07
+                for i, z in enumerate((1.93, d - 1.94)):
+                    lit = (seed + i + floor) % 3 != 0
+                    window(reverse, w + 0.05, y, z, 1.25, 1.61, side=True, lit=lit)
+                    if lit:
+                        world.pool(reverse.at((w + 0.51, y, z)), 1.827 * scale, 0.361)
+                for i, x in enumerate((-2.301, 2.301)):
+                    window(reverse, x, y, -0.118, 1.48, 1.63, lit=bool((i + seed) % 2))
+            window(reverse, 0, eave + 1.282 * pitch, -0.107, 1.317, 1.36)
+            for k in (-1, 1):
+                reverse.box(
+                    (k * r * 0.5, peak - r * 0.5 * pitch - 0.08, -0.941),
+                    (r * hypot(1, pitch), 0.289, 0.181),
+                    CREAM,
+                    -k * atan(pitch),
+                )
+            world.add(reverse)
     if smoke:
         world.smoke.append((*g.at((cx, cy + 2.78, cz)), scale, seed % 29))
     world.add(g)

@@ -1,4 +1,4 @@
-"""Continuity checks for B21's miniature village and the Mo i Rana sky."""
+"""Continuity checks for the window plate, miniature village and Mo i Rana sky."""
 
 import unittest
 
@@ -14,9 +14,9 @@ from window_seat import QUAD, ROOT, VIEWS
 from winter_line import SECONDS, planted
 
 
-class Porcelain(unittest.TestCase):
-    def test_snow_behind_the_rim_and_handle(self):
-        """Exercise the production mask against clean snow, without a render."""
+class WindowPlate(unittest.TestCase):
+    def sample(self, edition, origin, width, height):
+        """Read the production mask over clean snow in plate coordinates."""
         try:
             ctx = gl.create_standalone_context(
                 require=430, backend="egl", libegl="libEGL.so.1", libgl="libGL.so.1"
@@ -27,17 +27,18 @@ class Porcelain(unittest.TestCase):
                 error, (OSError, gl.Error)
             ):
                 raise
-            self.skipTest(f"The cup check needs an EGL context. {error}")
+            self.skipTest(f"The window check needs an EGL context. {error}")
         self.addCleanup(ctx.release)
         with av.open(str(ROOT / "mockups" / VIEWS["B19"])) as stream:
             plate = next(stream.decode(video=0)).to_ndarray(format="rgb24")
         size = plate.shape[1::-1]
         source = texture(ctx, size, 3, "f1", plate.tobytes())
-        shader = program_source("fjord.frag", "B21").split("void main()")[0]
+        shader = program_source("fjord.frag", edition).split("void main()")[0]
         shader = shader.replace('#include "cocoa.glsl"', "")
         shader += """
+        uniform vec2 origin;
         void main(){
-            vec2 p=gl_FragCoord.xy+vec2(190.,700.);
+            vec2 p=gl_FragCoord.xy+origin;
             vec3 color=texture(plate,p/vec2(textureSize(plate,0))).rgb;
             float gap=windowMask(p,color);
             porcelain(p,color,gap,color);
@@ -45,15 +46,31 @@ class Porcelain(unittest.TestCase):
         }
         """
         program = ctx.program(vertex_shader=QUAD, fragment_shader=shader)
+        program["origin"].value = origin
         program["plate"].value = 0
         program["passing"].value = 1
-        fb = ctx.simple_framebuffer((200, 138), 4, dtype="f4")
+        fb = ctx.simple_framebuffer((width, height), 4, dtype="f4")
         fb.use()
         source.use(0)
         ctx.vertex_array(program, []).render(vertices=3)
-        rgba = np.frombuffer(fb.read(components=4, dtype="f4"), "f4").reshape(
-            138, 200, 4
+        return np.frombuffer(fb.read(components=4, dtype="f4"), "f4").reshape(
+            height, width, 4
         )
+
+    def test_clear_sky_below_the_top_rail(self):
+        # In B25 six highlights on the old plate travelled with the brass
+        # even in a dark tunnel. Only the corners should retain the frost.
+        gap = self.sample("B26", (0, 0), 1672, 145)[:, :, 3]
+        self.assertEqual(gap[:17, 302:1429].max(), 0)
+        self.assertEqual(gap[24:72, 302:1429].min(), 1)
+        # Across the inner edge of the right-hand frost we still see
+        # fine branches of ice and clear sky between them.
+        lace = gap[80:104, 1518:1530]
+        self.assertLess(lace.min(), 0.3)
+        self.assertEqual(lace.max(), 1)
+
+    def test_snow_behind_the_rim_and_handle(self):
+        rgba = self.sample("B21", (190, 700), 200, 138)
         # The cup must be opaque, while the hole in the handle stays clear.
         self.assertEqual(rgba[70:107, 37:111, 3].max(), 0)
         self.assertEqual(rgba[90:103, 143:157, 3].min(), 1)
