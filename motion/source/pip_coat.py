@@ -46,6 +46,9 @@ def legs(p, q):
         # Orient the cuff and calf in the same boot coordinate system.
         # The end of the shin is 14 units inside the 28-unit folded cuff.
         angle = -0.038 if side == 1 else 0.095
+        if "boots" in q:
+            dx, dy, da = q["boots"][side]
+            x, y, angle = x + dx, y + dy, angle + da
         upper = turn((hip - 400, 61), q["lean"], q["root"])
         with p.joint(x, y, angle, side, 1):
             u, v = turn((upper[0] - x, upper[1] - y), -angle)
@@ -210,10 +213,16 @@ def outer_arm(p, q):
         )
 
 
-def beanie(p, q):
-    """One continuous knit crown. The pom follows the soft gathered seam."""
+def gathering(q):
+    """The point where the knit gathers, in head coordinates."""
     x = 245 + 9 * q["swing"] + 12 * q["tilt"]
     y = 107 + 4 * sin(3.64 * q["t"]) - 8 * q["tilt"]
+    return x, y
+
+
+def beanie(p, q, *, bobble=True):
+    """One continuous knit crown. The pom follows the soft gathered seam."""
+    x, y = gathering(q)
     crown = (
         f"M279 300 C242 276 219 229 226 186 C229 158 236 132 {x} {y} "
         "C284 78 386 57 454 150 Q343 178 321 285 Z"
@@ -261,7 +270,26 @@ def beanie(p, q):
             p.line(curve(a, b, c), 6.0, "182b4b56")
             p.taper(curve(a, (b[0] + 5, b[1] - 9), c), 6.0, "fff9e5ad", 1.0)
     p.taper("M273 309 C249 230 319 146 423 135", 5.7, LIGHT)
-    pompom(p, x, y, q["t"], q["swing"])
+    if bobble:
+        pompom(p, x, y, q["t"], q["swing"])
+
+
+def dress(p, q, hat):
+    """Paint in puppet coordinates. The caller places the boots on the pane."""
+    legs(p, q)
+    outer_arm(p, q)
+    with p.joint(*q["root"], q["lean"]):
+        p.c.translate(-400, -504)
+        tail(p, q)
+        coat(p)
+        near_arm(p, q)
+        collar(p)
+    with p.joint(*q["pivot"], q["tilt"]):
+        p.c.translate(-435, -372)
+        expression(p, q)
+        hat(p, q)
+        hair(p, q)
+        ear(p, q)
 
 
 def draw_pip(t, *, hat=cap, performance=pose):
@@ -269,18 +297,5 @@ def draw_pip(t, *, hat=cap, performance=pose):
     q = performance(t)
     with p.joint(*ORIGIN, 0, UNIT):
         p.c.translate(-400, -786)
-        legs(p, q)
-        outer_arm(p, q)
-        with p.joint(*q["root"], q["lean"]):
-            p.c.translate(-400, -504)
-            tail(p, q)
-            coat(p)
-            near_arm(p, q)
-            collar(p)
-        with p.joint(*q["pivot"], q["tilt"]):
-            p.c.translate(-435, -372)
-            expression(p, q)
-            hat(p, q)
-            hair(p, q)
-            ear(p, q)
+        dress(p, q, hat)
     return p

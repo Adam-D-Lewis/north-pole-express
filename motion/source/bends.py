@@ -40,7 +40,7 @@ class Railway:
         return np.concatenate(((front + rear) * 0.5, direction), axis=-1)
 
     def stock(self, t):
-        return self.chord(ODOMETER(t)[..., None] + self.offsets, BOGIES)
+        return self.chord(self.odometer(t)[..., None] + self.offsets, BOGIES)
 
     def at_rail(self, s, h=0.0, side=0.0):
         """A point h above rail, side positive toward the inside of the arc."""

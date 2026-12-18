@@ -5,6 +5,7 @@ seconds from the start of the ten-minute film, never section-relative. Supply
 the same passage intervals to the picture and the sound.
 """
 
+from functools import partial
 from pathlib import Path
 from runpy import run_path
 from tempfile import TemporaryDirectory
@@ -59,6 +60,34 @@ RATES = (
         (600, 1.097),
     ),
 )
+# The third take begins under the last moorings. In B29 the locomotive
+# opens up as the ice appears. Keep the original rate across the edit
+# itself and change only the wheels, before adding the room and the knocks.
+BODO_RATES = (
+    *RATES[:2],
+    (
+        (423, 0.816),
+        (423.1, 0.816),
+        (429.5, 1.185),
+        (466, 1.197),
+        (491, 0.86),
+        *RATES[2][3:],
+    ),
+)
+# Follow the last of the timber piers on the same take. Let the wheels
+# gather speed again as our own coach reaches the incline. There is open
+# water where the ten-minute recording would have the next tunnel.
+ASCENT_RATES = (
+    *BODO_RATES[:2],
+    (
+        *BODO_RATES[2][:3],
+        (455, 1.192),
+        (469, 1.305),
+        (495, 1.58),
+        (511, 0.87),
+        *RATES[2][4:],
+    ),
+)
 # The local period of a full group of wheel hits in rail.ogg. Measured by
 # autocorrelation of the smoothed 820–3470 Hz amplitude envelope.
 PERIOD = (
@@ -82,8 +111,8 @@ PERIOD = (
 )
 
 
-def path(i, t):
-    x, y = zip(*RATES[i])
+def path(i, t, rates=RATES):
+    x, y = zip(*rates[i])
     integral = PchipInterpolator(x, y).antiderivative()
     return STARTS[i] + integral(t) - integral(x[0])
 
@@ -93,7 +122,7 @@ def smooth(x, a, b):
     return u * u * (3 - 2 * u)
 
 
-def pace(t):
+def pace(t, rates=RATES):
     """Fraction of B24 speed for the camera and the flakes near the glass."""
     t = np.asarray(t, dtype=float)
     period = PchipInterpolator(*zip(*PERIOD))
@@ -101,15 +130,15 @@ def pace(t):
     for i, (a, b) in enumerate(zip((0, *CUTS), (*CUTS, LENGTH))):
         section = (t >= a - 4) & (t < b + 4)
         u = t[section]
-        source = path(i, u)
-        rate = PchipInterpolator(*zip(*RATES[i]))(u)
+        source = path(i, u, rates)
+        rate = PchipInterpolator(*zip(*rates[i]))(u)
         velocity = 1.462 * rate / period(source)
         alpha = smooth(u, a - 4, a + 4) if i else smooth(u, 90, 113)
         ratio[section] += alpha * (velocity - ratio[section])
     return ratio
 
 
-def wheels(x, sr, t):
+def wheels(x, sr, t, *, rates=RATES):
     # The offsets minimize disagreement of the wheel envelopes in three
     # bands around each cut. Match the levels before the equal-power blend.
     y = np.zeros_like(t)
@@ -125,7 +154,7 @@ def wheels(x, sr, t):
         for j in range(start, end, 10 * RATE):
             k = min(j + 10 * RATE, end)
             u = t[j:k]
-            at = path(i, u)
+            at = path(i, u, rates)
             f = at * sr
             ix = f.astype(int)
             if ix[0] < 0 or ix[-1] + 1 >= len(x):
@@ -139,10 +168,12 @@ def wheels(x, sr, t):
     return y
 
 
-def recording(folder):
+def recording(folder, *, rates=RATES):
     """Print the full-length B20 room and underframe to a 24-bit intermediate."""
     kit = run_path(str(HERE / "mix.py"))
-    kit["release"](True, folder, continuous_seconds=LENGTH, wheels=wheels)
+    kit["release"](
+        True, folder, continuous_seconds=LENGTH, wheels=partial(wheels, rates=rates)
+    )
 
 
 # The visible masonry and the returning wheel sound share these times.
@@ -174,6 +205,7 @@ BRIDGES = (
     (419.5, 420.3),
     (593.5, 594.4),
 )
+OPEN_WATER = {"tunnels": TUNNELS[:5], "water": (*WATER[:5], (401.0, 512.0))}
 
 
 def envelope(t, spans, ease):
@@ -351,7 +383,7 @@ def render(path, bed=None, *, tunnels=TUNNELS, water=WATER, bridges=BRIDGES):
     return joints
 
 
-def crossings(path, engines, deck):
+def crossings(path, engines, deck=None, *, deck_end=None):
     """Place quiet exhaust across the valley after deriving the ride.
 
     The far engine must never fire a local bump detector. Add it to the
@@ -413,14 +445,14 @@ def crossings(path, engines, deck):
             write(i, y)
 
         # A low wooden resonance from the timbers under our own wheels.
-        tunnel = TUNNELS[2][0]
+        if deck is None:
+            return
+        end = TUNNELS[2][0] if deck_end is None else deck_end
         i = round((deck - 1) * RATE)
         master.seek(i)
-        y = master.read(round((tunnel + 1) * RATE) - i)
+        y = master.read(round((end + 1) * RATE) - i)
         t = (i + np.arange(len(y))) / RATE
-        level = smooth(t, deck - 0.5, deck + 0.5) * smooth(
-            t, tunnel + 0.16, tunnel - 0.5
-        )
+        level = smooth(t, deck - 0.5, deck + 0.5) * smooth(t, end + 0.16, end - 0.5)
         bass = band(y.mean(axis=1), 65.0, 167.0)
         y += (0.112 * np.roll(bass, 992) - 0.062 * np.roll(bass, 1854))[
             :, None

@@ -299,7 +299,7 @@ def cottage(
     world.add(g)
 
 
-def belfry(world, p, yaw=-0.3):
+def belfry(world, p, yaw=-0.3, *, hands=(-pi / 6, -pi / 72)):
     """The village meeting house peeks out above the low harbour roofs."""
     cottage(world, p, 87, yaw, 1.25, CREAM, floors=1, smoke=False, pitch=0.92)
     g = Model(p, 33, yaw)
@@ -311,8 +311,8 @@ def belfry(world, p, yaw=-0.3):
         window(g, 1.92 if side else 0, 10.97, -0.41 if side else -2.37, 1.9, 2.74, side)
     g.box((0, 13, -0.41), (4.71, 0.68, 4.63), SLATE)
     g.box((0, 13.33, -0.41), (4.88, 0.19, 4.81), SNOWCAP)
-    # A brass clock, five minutes to midnight. The hands move less than
-    # a pixel in the short time the tower is visible.
+    # The brass clock defaults to five minutes to midnight. Use the
+    # station dial as a reference if we can see both from the same seat.
     if world.edition == "B21":
         from joinery import clock_face
 
@@ -324,7 +324,7 @@ def belfry(world, p, yaw=-0.3):
     for i in range(12):
         a = pi * i / 6
         g.ball((0.92 * sin(a), 7.23 + 0.92 * cos(a), -2.81), 0.085, BEAM)
-    for a, length in [(-pi / 6, 0.92), (-pi / 72, 0.64)]:
+    for a, length in zip(hands, (0.92, 0.64), strict=True):
         g.line(
             (0, 7.23, -2.85),
             (length * sin(a), 7.23 + length * cos(a), -2.85),
@@ -578,9 +578,9 @@ def viaduct(world, mid, angle, spans=5, pitch=12.6):
     world.add(g)
 
 
-def beacon(world, base):
+def beacon(world, base, scale=1.0):
     """Timber keeper's cottage and a fixed harbour light on a low skerry."""
-    g = Model(base, 702)
+    g = Model(base, 702, scale=scale)
     g.line((0, -1.94, 0), (0, 2.8, 0), 3.14, STONE, 2.84)
     g.line((0, 2.79, 0), (0, 7.9, 0), 2.84, CREAM, 2.48)
     g.line((0, 7.89, 0), (0, 10.91, 0), 2.48, RED, 2.27)

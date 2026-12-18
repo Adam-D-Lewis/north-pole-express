@@ -1,0 +1,93 @@
+#version 430 core
+// Build a three dimensional set once, then precompute the light arriving
+// at every part of it. The stage coordinates below are in railway metres.
+layout(local_size_x=8, local_size_y=4, local_size_z=8) in;
+layout(rgba8, binding=0) writeonly uniform image3D target;
+uniform sampler3D knots;
+uniform vec3 corner, extent;
+
+#ifdef LIGHT
+uniform sampler3D bank;
+float wet(vec3 p) {
+    return textureLod(bank,(p-corner)/extent,0.).r;
+}
+// Integrate a little farther at each step. Small layers pick up warm
+// moonlight at the edge and the much broader blue light from overhead.
+float light(vec3 p,vec3 direction) {
+    float d=1.7,thickness=0.;
+    for(int i=0;i<9;i++){
+        thickness+=wet(p+direction*(d*.5))*d;
+        p+=direction*d;
+        d*=1.42;
+    }
+    return exp(-thickness*.118);
+}
+vec4 illuminate(vec3 p){
+    float rho=wet(p);
+    if(rho<.001) return vec4(0.);
+    float moon=light(p,normalize(vec3(.997,.184,-.070)));
+    float sky=light(p,vec3(0.,1.,0.));
+    float glow=light(p,normalize(vec3(-.56,.75,.35)));
+    // Premultiply the lighting to keep an isolated bright wisp bright
+    // even where a trilinear sample also includes clear air.
+    return rho*vec4(1.,moon,sky,glow);
+}
+#else
+vec4 wool(vec3 p) {
+    vec3 f=fract(p);
+    vec3 uvw=(floor(p)+.5+f*f*(3.-2.*f))/vec3(textureSize(knots,0));
+    return textureLod(knots,uvw,0.)*2.-1.;
+}
+float roll(vec3 p,vec3 center,vec3 r){
+    vec3 q=(p-center)/r;
+    return 1.-dot(q,q);
+}
+vec4 shape(vec3 p){
+    vec4 billow=wool(p/vec3(71.,36.,59.)+3.7);
+    vec4 curl=wool(p/vec3(29.,21.,32.)-4.25);
+    vec3 q=p+vec3(21.,6.,23.)*billow.xyz+vec3(7.,3.,8.)*curl.yzw;
+    // The high cap is where the distant end of the line goes out of sight.
+    float a=roll(q,vec3(425,55,565),vec3(112,30,110));
+    a=max(a,roll(q,vec3(394,50,462),vec3(62,24,67)));
+    // A scattered bank off the islands. Leave the moon a clear path to
+    // the water and the low hills visible through gaps under the arch.
+    a=max(a,roll(q,vec3(78,34,378),vec3(48,12,46)));
+    a=max(a,roll(q,vec3(161,28,403),vec3(52,14,34)));
+    a=max(a,roll(q,vec3(170,24,359),vec3(57,10,22)));
+    a=max(a,roll(q,vec3(204,28,386),vec3(29,17,24)));
+    a=max(a,roll(q,vec3(245,30,377),vec3(66,13,36)));
+    a=max(a,roll(q,vec3(374,35,295),vec3(69,20,83)));
+    a=max(a,roll(q,vec3(409,26,169),vec3(101,10,67)));
+    a=max(a,roll(q,vec3(313,32,-45),vec3(66,20,93)));
+    a=max(a,roll(q,vec3(249,27,255),vec3(35,12,52)));
+    a=max(a,roll(q,vec3(251,29,302),vec3(45,14,37)));
+    a=max(a,roll(q,vec3(316,22,317),vec3(69,13,42)));
+    a=max(a,roll(q,vec3(652,39,107),vec3(125,23,148)));
+#ifdef B31
+    // The high wood behind the station just breaks through the clouds.
+    a=max(a,roll(q,vec3(538,34,-93),vec3(113,17,163)));
+#endif
+    // Out over open water the gaps get smaller.
+    float ocean=max(q.x-752.,-q.z-292.);
+    float depth=(q.y-31.)/14.;
+    a=max(a,min(.46-depth*depth,.009*ocean));
+    if(a< -1.35)return vec4(0.);
+    vec4 folds=wool(p/12.61)+.58*wool(p/6.28)+.32*wool(p/3.16);
+    float cotton=.46*billow.w+.48*curl.x+.32*folds.x;
+    cotton+=.18*(.68-length(curl.yzw))+.34*(.81-length(folds.yzw));
+    vec3 uv=(p-corner)/extent;
+    vec3 edge=smoothstep(vec3(0.),vec3(.064,.053,.064),min(uv,1.-uv));
+    float weight=edge.x*edge.y*edge.z;
+    return vec4(weight*smoothstep(-.21,.77,a+cotton),0.,0.,1.);
+}
+#endif
+
+void main() {
+    ivec3 cell=ivec3(gl_GlobalInvocationID);
+    vec3 p=corner+extent*(vec3(cell)+.5)/vec3(imageSize(target));
+#ifdef LIGHT
+    imageStore(target,cell,illuminate(p));
+#else
+    imageStore(target,cell,shape(p));
+#endif
+}

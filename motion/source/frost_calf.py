@@ -306,8 +306,13 @@ def skeleton(t):
     return q
 
 
-def hoofprint(p, chain):
+def hoofprint(p, chain, front=0.0):
     (a, b, k, h, f), angle, near, back = chain
+    if front:
+        # A folded knee is largely hidden when seen end-on. Run its
+        # contour along the tendon to the visible part of the shin.
+        b = along(b, (b[0], a[1] + 0.32 * (h[1] - a[1])), front)
+        k = along(k, (k[0], a[1] + 0.57 * (h[1] - a[1])), front)
 
     def border(side):
         # Analytic normals keep the limb the same width through the bend.
@@ -316,8 +321,11 @@ def hoofprint(p, chain):
         result = []
         for i, pt in enumerate(points):
             dx, dy = minus(points[min(3, i + 1)], points[max(0, i - 1)])
-            u = side * widths[i] / hypot(dx, dy)
-            result.append(plus(pt, (u * dy, -u * dx)))
+            # When a folded knee points at the camera its projected bone
+            # can double back. Keep the long edges of the shin apart.
+            w = side * widths[i] * (1 - front * (0.75, 0.33, 0.12, 0.0)[i])
+            u = w / hypot(dx, dy)
+            result.append(plus(pt, along((u * dy, -u * dx), (w, 0), front)))
         return result
 
     left, right = border(-1), border(1)
@@ -367,9 +375,9 @@ def hoofprint(p, chain):
         p.taper("M-4 -2 L2 -11", 1.44, SILK)
 
 
-def trunk(p, q):
+def barrel(p, q, front=0.0):
     with p.joint(*q["center"], q["pitch"]):
-        with p.joint(125, -20, q["tail"]):
+        with p.joint(125 - 73 * front, -20 + 11 * front, q["tail"], 1 - 0.82 * front):
             p.body(
                 "M-9 1 C9 -8 15 -3 21 -21 Q32 -1 5 12 Z",
                 radial(16, -12, 22, "fff2db", "c5cde1cc", "65789feb"),
@@ -416,24 +424,43 @@ def trunk(p, q):
         p.taper("M132 15 Q137 -17 111 -25", 2.4, LIGHT)
         p.feather("M18 24 C37 22 45 7 52 5 Q64 2 62 9", 7.5, 1.7, 223, 5.5, 0, PALE, 1)
         p.taper("M97 23 C77 23 72 3 96 -3", 1.7, "fbecddd2")
+
+
+def neck(p, q, front_view=0.0):
     # Both sides of the neck are tangent to the moving skull and shoulder.
     a, b = q["poll"], q["throat"]
     left = turn((-18, 4), q["neck"], a)
     right = turn((20, -2), q["neck"], a)
     breast = turn((-20, 25), q["pitch"], q["center"])
     shoulder = turn((23, -33), q["pitch"], q["center"])
-    front = curve(left, turn((-18, 26), q["neck"], a), turn((-45, -11), q["pitch"], b), breast)
-    back = curve(right, turn((17, 31), q["neck"], a), turn((13, -38), q["pitch"], b), shoulder)
+    near_edge = turn((-45, -11), q["pitch"], b)
+    far_edge = turn((13, -38), q["pitch"], b)
+    if front_view:
+        # Round the breast toward the camera, keeping a single pair of
+        # edges attached to the moving jaw through the whole turn.
+        center = q["center"]
+        breast = along(breast, plus(center, (-18, 25)), front_view)
+        shoulder = along(shoulder, plus(center, (18, 25)), front_view)
+        near_edge = along(near_edge, plus(center, (-40, 0)), front_view)
+        far_edge = along(far_edge, plus(center, (40, 0)), front_view)
+    front = curve(left, turn((-18, 26), q["neck"], a), near_edge, breast)
+    back = curve(right, turn((17, 31), q["neck"], a), far_edge, shoulder)
     form = sk.Path().addPath(front)
-    form.quadTo(*plus(b, (14, 63)), *shoulder)
+    form.quadTo(*plus(b, (14 * (1 - front_view), 63)), *shoulder)
     form.addPath(sk.Path().reverseAddPath(back), sk.Path.kExtend_AddPathMode).close()
     # The shoulder curves down into the barrel under the fringe.
     neck_fill = linear(left, plus(right, (15, 5)), "f4e5ceec", "9eb4d6ee", "455d85de", "455e86bf")
     p.body(form, neck_fill, None)
     p.feather(front, 8.6, 2.5, 54, 5.2, 1, PEARL, trim=False)
     p.line(back, 1.82, SILK)
+    if front_view:
+        p.feather(back, 8.6 * front_view, 2.3 * front_view, 54, 5.2, -1, PEARL, trim=False)
     with p.clip(form):
-        p.taper(curve(left, plus(left, (3, 32)), plus(b, (-36, -6)), breast), 7.8, "fff1d8b6")
+        p.taper(
+            curve(left, plus(left, (3, 32)), plus(b, (-36 + 32 * front_view, -6)), breast),
+            7.8,
+            "fff1d8b6",
+        )
         p.feather(
             curve(plus(a, (2, 11)), plus(a, (12, 27)), plus(b, (-25, -4)), plus(b, (-7, 37))),
             8.4,
@@ -444,7 +471,12 @@ def trunk(p, q):
             "ffecdfc2",
             1,
         )
-    with p.joint(*a, q["tilt"], HEAD):
+
+
+def trunk(p, q):
+    barrel(p, q)
+    neck(p, q)
+    with p.joint(*q["poll"], q["tilt"], HEAD):
         p.c.translate(-POLL[0], -POLL[1])
         head(p, q, antlers=velvet)
 

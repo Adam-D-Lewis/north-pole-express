@@ -227,8 +227,8 @@ def full_antlers(p):
         p.grains(branch, 35, 14 + k, 1.65)
 
 
-def features(p, q):
-    with p.joint(261, 210, q["twitch"]):
+def ear(p, q, x=261, y=210, side=1, width=1):
+    with p.joint(x, y, side * q["twitch"], side * width, 1):
         p.body(
             "M-15 -3 C35 -19 51 -51 138 -27 C85 5 68 49 -4 10 Z",
             linear((59, -33), (65, 18), "eac6acbc", "17284acc", "e9baa79f"),
@@ -239,6 +239,10 @@ def features(p, q):
         p.taper("M0 2 Q42 -12 69 -3", 4.5, WARM)
         p.feather("M-2 11 C64 57 96 -6 137 -26", 10, 4.0, 240, 7.0, -1, PEARL)
         p.feather("M-10 1 C61 -54 80 -36 136 -29", 8, 4.0, 243, 8.0, 0, SILK)
+
+
+def features(p, q):
+    ear(p, q)
     silhouette = "M271 214 C269 172 216 142 177 174 C155 193 140 190 111 187 Q98 226 151 237 C193 252 195 279 241 254 Q266 248 271 214 Z"
     p.body(silhouette, radial(159, 220, 114, "d9d2cdda", "96a5c3e4", "414e71e2", "243657be"), None)
     with p.clip(silhouette):
@@ -258,6 +262,10 @@ def features(p, q):
         2.3,
     )
     p.dot(114, 186, 3.0, LIGHT)
+    eye_detail(p, q)
+
+
+def eye_detail(p, q):
     lid = q["blink"]
     eye = curve((181, 208), (191, 218 - 39 * lid), (214, 217 - 32 * lid), (228, 211))
     eye.quadTo(205, 222, 181, 208).close()

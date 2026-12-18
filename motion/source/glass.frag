@@ -46,6 +46,83 @@ vec3 pane(vec3 base,sampler2D artwork,vec4 box,vec2 p,float age,float crystal){
     outCol+=edge*(cloud.r*.52+soft.r*.48);
     return outCol;
 }
+#if defined(B28) || defined(B32)
+uniform vec2 seat;
+vec2 windowPixel(vec2 uv){
+    // Same eye-to-glass intersection as cabinPoint, in drawing units.
+    vec2 q=(uv-.5)*film;
+    q+=vec2(-q.y,q.x)*seat.y;
+    q.y-=seat.x*.801*film.x*(1.+.224*q.x/film.x)/.96;
+    return (q/film+.5)*vec2(1280.,720.);
+}
+#endif
+#ifdef B28
+uniform sampler2D ribbon;
+uniform vec4 ribbonBox;
+uniform float drawn, melt;
+void main(){
+    vec2 uv=gl_FragCoord.xy/film;
+    vec2 p=windowPixel(uv);
+    vec3 col=texture(scene,uv).rgb;
+    float ice=(noise(p*.042)-.5)*.22+(noise(p*.12)-.5)*.129+(hash(floor(p*1.47))-.5)*.053;
+    float last=21.38-.0019*abs(p.x-724.)-.0051*(664.-p.y)-time;
+    vec3 rim=pane(col,ferns,fernsBox,p,last+ice,1.);
+    col=mix(col,rim,.8*smoothstep(0.,7.,623.+.073*p.x-p.y));
+    // Let the whole figure catch the light. Vary the thaw by crystal,
+    // keeping the face readable while the ice returns to the pane.
+    float grit=hash(floor(p*.94))-.5;
+    float glitter=ice+.32*grit+.13*(noise(p*.42)-.5);
+    float start=time-4.62-.00136*(626.-p.y);
+    float end=20.51-time-.00076*(626.-p.y);
+    float cover=smoothstep(-.11,1.03,min(start,end)+glitter);
+    vec3 character=pane(col,pip,pipBox,p,1.,1.);
+    float flecks=smoothstep(.36,.5,grit)*(.5+.5*sin(13.*time+27.*ice));
+    vec3 crystal=abs(character-col)*vec3(.46,.89,1.21)*(.46+flecks);
+    col=mix(col,character,cover)+4.*cover*(1.-cover)*crystal;
+    // A wave of frost, followed from the opposite end by the actual
+    // projected position of the leading coach. Leave the water visible.
+    float span=abs(p.y-(529.-.226*p.x));
+    float open=(min(p.x,460.)-drawn)*.0039-.0045*span;
+    float close=(p.x-melt)*.009+.004*span;
+    float age=min(open,close)+ice*.87;
+    vec3 ink=pane(col,ribbon,ribbonBox,p,age,.55);
+    vec3 tint=mix(vec3(1.1,.98,.82),vec3(.83,1.04,1.2),smoothstep(-.02,.37,close));
+    col+=max(vec3(0.),ink-col)*tint*.84;
+    col=pane(col,spell,spellBox,p,1.,.14);
+    finalColor=vec4(col,1.);
+}
+#elif defined(B32)
+uniform sampler2D wool;
+uniform vec4 woolBox;
+uniform float offsetX;
+void main(){
+    vec2 uv=gl_FragCoord.xy/film;
+    vec2 pixel=windowPixel(uv);
+    vec2 p=pixel-vec2(offsetX,0.);
+    vec3 bg=texture(scene,uv).rgb;
+    float mask=smoothstep(0.,6.,623.+.073*pixel.x-pixel.y)
+              *(1.-smoothstep(1184.,1193.,pixel.x+max(pixel.y-639.,0.)*.36));
+    float ice=(noise(p*.042)-.5)*.22+(noise(p*.12)-.5)*.129+(hash(floor(p*1.47))-.5)*.053;
+    float pa=time-2.16-.00369*length((p-vec2(375.,616.))*vec2(1.19,1.))+ice;
+    vec2 v=p-origin;
+    float da=time-8.98-.0104*length(v*vec2(.962,.91))+1.14*ice;
+    da+=.19*smoothstep(5.,74.,-v.y);
+    da-=.14*sin(atan(v.y,v.x)*8.+length(v)*.022)*smoothstep(5.,56.,length(v));
+    da=max(da,(time-11.39)*.86);
+    // Only the stem and a sprinkling of loose ice remain after Pip bows out.
+    float dissolve=time-24.96+.00062*(616.-p.y)+ice*.74;
+    float wash=smoothstep(-.07,.94,dissolve);
+    float rim=smoothstep(-.09,.64,time-25.32+ice+.00051*abs(p.x-444.));
+    vec3 lace=pane(bg,ferns,fernsBox,p,1.,1.);
+    vec3 clear=mix(bg,lace,(1.-rim)*.78);
+    vec3 art=pane(clear,pip,pipBox,p,pa,1.);
+    art=pane(art,fawn,fawnBox,p,da,1.);
+    art=pane(art,wool,woolBox,p,pa,.36);
+    vec3 col=mix(art,clear,wash)+abs(art-clear)*(4.*wash*(1.-wash))*vec3(.24,.42,.54);
+    col=pane(col,spell,spellBox,p,1.,.20);
+    finalColor=vec4(mix(bg,col,mask),1.);
+}
+#else
 void main(){
     vec2 uv=gl_FragCoord.xy/film;
     vec2 p=uv*vec2(1280.,720.);
@@ -71,3 +148,4 @@ void main(){
     }
     finalColor=vec4(col,1.);
 }
+#endif

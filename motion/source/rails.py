@@ -37,13 +37,21 @@ LIFT = {
 
 # Cumulative distance is also the s coordinate of gallery piers and lamps.
 _GRID = np.linspace(0, DURATION, DURATION * 40 + 1)
+
+
+def running_distance(rates):
+    velocity = PASSAGE["pace"](_GRID, rates) * SPEED
+    return CubicSpline(_GRID, cumulative_trapezoid(velocity, _GRID, initial=0))
+
+
 VELOCITY = PASSAGE["pace"](_GRID) * SPEED
-ODOMETER = CubicSpline(_GRID, cumulative_trapezoid(VELOCITY, _GRID, initial=0))
+ODOMETER = running_distance(PASSAGE["RATES"])
 MOON = np.deg2rad(SURVEY["nervatnet"]["grid_bearing"]) + atan2(*KEY)
 
 
 @dataclass
 class Leg:
+    odometer = ODOMETER
     name: str
     first: float
     end: float
@@ -231,6 +239,8 @@ class Landscape(Set):
         return self
 
     def stage(self):
+        if hasattr(self, "shadow_stage"):
+            return self.shadow_stage
         x0, z0 = np.floor(np.min([(a.x0, a.z0) for a in self.tiles], axis=0) - 44)
         x1, z1 = np.ceil(np.max([(a.x1, a.z1) for a in self.tiles], axis=0) + 44)
         return tuple(int(n) for n in (-x0, -z0, x1 - x0, z1 - z0))

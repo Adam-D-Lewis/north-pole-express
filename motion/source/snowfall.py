@@ -29,8 +29,8 @@ BRANCHES = (113, 490, 872, 202)
 MAGIC = (161, 212, 818, 460)
 
 
-def flowers(t, grounded=False):
-    p = Glass(BRANCHES if grounded else BOTTOM)
+def flowers(t, grounded=False, *, box=None):
+    p = Glass(box or (BRANCHES if grounded else BOTTOM))
     stems = [
         (
             1.02,
@@ -181,8 +181,8 @@ def snowflake(p, x, y, t, u):
         glimmer(p, 22, 0, 1.62, 0.89, True)
 
 
-def magic(t, seed=SEED, grounded=False):
-    p = Glass(MAGIC, 2)
+def magic(t, seed=SEED, grounded=False, *, box=MAGIC):
+    p = Glass(box, 2)
     rng = Random(34127)
     if t < 4.31:
         # A scattering of tiny crystal tips along the rising edge of rime.

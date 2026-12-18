@@ -8,6 +8,8 @@ layout(location=0) in vec3 point;
 layout(location=1) in vec4 specs;
 uniform vec2 size;
 uniform float time,train,exposure,wind,amt,angle;
+uniform vec2 extraTravel=vec2(0.);
+uniform float lamplight=0.;
 uniform int look;
 out vec2 local;
 flat out vec4 dim;
@@ -16,6 +18,8 @@ vec3 position(float t) {
     float w=specs.w+point.z*.025;
     float wt=specs.y;
     vec3 ride=vec3(train*cos(angle)*t,.012*sin(3.75*t),-abs(train)*sin(angle)*t);
+    // Extra translation and shutter travel leave falling speed and wind alone.
+    ride.xz+=vec2(cos(angle),-sin(angle))*(extraTravel.x+(t-time)*extraTravel.y);
     float eddy=w+t*(.7+wt*.9);
     float x=(wind+.33*sin(.14*point.y+.4*w))*t+.17*cos(eddy)+.052*sin(3.4*eddy);
     float y=wt*t+.111*sin(eddy*.8)+.018*sin(3.1*eddy);
@@ -33,8 +37,10 @@ void main(){
     float pix=size.x/1024.;
     float focus=.6+clamp(14.*abs(1./z-1./14.),0.,5.5);
     float radius=max(.56*pix,(focus*.72+specs.x*size.x*.79/z))*(look==1?1.17:1.);
+    radius*=1.+lamplight*(.53+.24*smoothstep(1.,1.6,radius/pix));
     float visibility=smoothstep(.8,2.9,z)*(1.-smoothstep(26.,42.,z));
     visibility*=1.-smoothstep(2.4,5.6,p.y);
+    visibility*=1.-.63*lamplight*smoothstep(14.,29.,z);
     float twinkle=.81+.16*sin(specs.w+time*(1.+2.*specs.y))+.035*sin(7.*time+specs.w);
     float opacity=specs.z*visibility*twinkle*sqrt(radius/(radius+run))*(.64+.36*smoothstep(2.,7.,z));
     opacity*=.44+.56*(1.-smoothstep(16.,36.,z));
@@ -100,6 +106,7 @@ class Snow:
         near=1.0,
         stretch=False,
         duration=None,
+        from_rest=False,
     ):
         self.w, self.h = w, h
         c = self.ctx = existing or gl.create_standalone_context(
@@ -138,7 +145,24 @@ class Snow:
         alpha = rng.uniform(0.12, 0.65, (n, 1))
         phase = rng.random((n, 1)) * 53
         buf = np.concatenate((pos, rad, speed, alpha, phase), axis=1).astype("f4")
-        if duration is not None:
+        if from_rest:
+            # A stationary train sees flakes fall through the whole pane.
+            # Fill a volume along the line instead of introducing each flake
+            # as the moving camera draws level with it. Include the windward
+            # margin and all the snow still above the station at departure.
+            train = p["train"].value
+            angle = p["angle"].value
+            span = train * duration + 100
+            height = duration * 1.4 + 24
+            total = int(n * span * height / (10.5 * train * 22))
+            buf = buf[rng.integers(0, n, total)]
+            self.n = total
+            metres = rng.uniform(-50, span - 50, total)
+            buf[:, 0] = -np.cos(angle) * metres
+            buf[:, 1] = rng.uniform(12 - height, 12, total)
+            buf[:, 2] += np.sin(angle) * metres
+            buf[:, 6] = rng.uniform(0, 53, total)
+        elif duration is not None:
             # Centre a particle's drift on its encounter with the window.
             # The wind term depends on the start height and is constant over time.
             train = p["train"].value

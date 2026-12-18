@@ -15,14 +15,14 @@ from time import monotonic
 
 import alignment
 from bends import CURVES, DECK, LINE, PANORAMA
-from cabin import directory, film, frames_for, render_fabric, sample_ride
+from cabin import film, frames_for, sample_ride
 from engine import exhaust
 from fabric_library import library_for
 from fox import TAKE as FOX
 from journey import THROUGH, Ride
 from moonrise import HEADROOM
 from night import ROOM, Passage, Travel
-from onward import CREDITS, LibraryCabin, picture_cache
+from onward import CREDITS, LibraryCabin, extend_fabric, picture_cache
 from rails import DURATION, LEGS, ODOMETER, PASSAGE, PROFILES
 from route_sets import scenery
 from suspension import rolling_ride
@@ -59,7 +59,7 @@ def controls(edition, track, scratch, width):
     )
 
 
-def carriage(args, scratch, cache):
+def carriage(args, scratch, cache, *, rates=None, frames=None, acoustics=None):
     # Rebuild the B24 *coordinates*, so the artwork is identical with or
     # without a warm cache of its Cycles exposures.
     width = args.width
@@ -67,7 +67,18 @@ def carriage(args, scratch, cache):
     seed, _, _ = library_for(original[0], width)
     track = scratch / "carriage.wav"
     print("Mixing the wheels and calculating the suspension", flush=True)
-    poses, keys, eyes, brass = controls(args.edition, track, scratch, width)
+    first = 0
+    if rates is None:
+        poses, keys, eyes, brass = controls(args.edition, track, scratch, width)
+    else:
+        # Keep the suspension running through the lead-in, but only bake
+        # the curtain poses actually used in a short change-of-speed test.
+        PASSAGE["recording"](scratch, rates=rates)
+        joints = PASSAGE["render"](track, scratch / "travel.wav", **(acoustics or {}))
+        first, count = frames or (0, DURATION * FPS)
+        poses, keys, eyes, brass = sample_ride(
+            track, first, count, width, joints, DURATION, True
+        )
     if args.edition == "B26":
         eyes = rolling_ride(eyes, ODOMETER, FPS)
         PASSAGE["crossings"](track, [exhaust(leg) for leg in CURVES.values()], DECK)
@@ -77,20 +88,9 @@ def carriage(args, scratch, cache):
         )
     stock, indices, weights = library_for(poses, width, seed)
     print(f"{len(keys)} poses, {len(stock)} Cycles exposures", flush=True)
-    old = directory(cache, seed)
-    folder = directory(cache, stock)
-    if old.is_dir() and old != folder:
-        folder.mkdir(parents=True, exist_ok=True)
-        for k in range(len(seed)):
-            source = old / f"{k:05}.png"
-            out = folder / source.name
-            if source.is_file() and not out.exists():
-                try:
-                    out.hardlink_to(source)
-                except OSError:
-                    shutil.copyfile(source, out)
-    folder = render_fabric(cache, stock, args.engine, args.cpu)
+    folder = extend_fabric(args, cache, seed, stock)
     seat = LibraryCabin(keys, eyes, brass, folder, indices, weights, width)
+    seat.first = first
     # Keep the lit crops in CPU memory between set changes. Only the two
     # surrounding exposures ever need to be resident on the GPU.
     seat.lit = lru_cache(maxsize=min(len(stock), 1024 if seat.reduction == 2 else 256))(

@@ -2,6 +2,9 @@
 // exterior light in the B14 framing reference. Distances are world metres.
 uniform sampler2D evening, surface, textile, lightsNorth;
 uniform vec2 moonPosition;
+#ifdef B33
+uniform vec2 trackOffset;
+#endif
 // Passing under cover
 
 vec3 skyTone(vec3 x) {
@@ -52,12 +55,19 @@ vec3 silk(vec2 uv) {
     point=mat2(course.z,-course.w,course.w,course.z)*point-course.xy;
 #else
     point-=ride*time;
+#ifdef B33
+    point-=trackOffset;
+#endif
 #endif
     // Use the actual Mo i Rana wavelets. Filter their footprints at grazing
     // angles so the wave highlights near the horizon do not crawl.
     vec2 cell=(point+vec2(431.,0.))*vec2(6.77,5.06)+vec2(-.481,.635)*time;
     vec2 q=cell/1536.;
+#ifdef B30
+    float footprint=max(z*z*5.06/(.801*size.x*(13.8+rise)),z*6.77/(.801*size.x));
+#else
     float footprint=max(z*z*5.06/(.801*size.x*13.8),z*6.77/(.801*size.x));
+#endif
     float lod=clamp(log2(max(1.,footprint))-.33,0.,5.6);
     float a=ripple(q,lod+.22);
     float b=ripple(q*vec2(.39,.56)+vec2(.045,-.083)+vec2(.00016,-.00078)*time,max(0.,lod-.71));
@@ -77,11 +87,17 @@ vec3 silk(vec2 uv) {
     vec3 warm=vec3(0.);
     float blocked=0.;
     float weight=0.;
+#ifdef B28
+    float silver=0.;
+#endif
     for(int i=-5;i<=5;i++){
         float h=float(i)/5.;
         vec2 st=uv+facet+vec2(facet.x*h*.41,h*width-.039*y);
         float w=exp(-h*h*2.74);
         vec4 average=textureLod(reflection,st,3.48+log2(size.x/1280.)+.79*abs(h));
+#ifdef B28
+        silver+=w*max(0.,average.b-average.g-.29*average.a);
+#endif
         float energy=max(0.,average.r-.81*average.b-.14*average.a);
         warm+=w*energy*vec3(1.,.485+.21*average.g,.195+.16*average.b);
         blocked+=w*average.a;
@@ -96,6 +112,13 @@ vec3 silk(vec2 uv) {
     vec3 sparks=textureLod(reflection,uv+1.36*facet-vec2(0.,.21*y*face),2.62+log2(size.x/1280.)).rgb;
     light+=vec3(1.,.71,.29)*max(0.,sparks.r-1.31*sparks.b-.17)*(.063+.86*flash);
     water+=light;
+#ifdef B28
+    water+=vec3(.46,.81,1.)*(silver/weight)*(.26+1.71*flash);
+    // A faint, broken reflection of the aurora above this stretch of sea.
+    vec3 jade;
+    wideSky(vec2(ref.x+7.6*c+9.7*a,600.48-ref.y+19.*b+13.*d),jade);
+    water+=jade*vec3(.18,.381,.373)*(.44+flash*1.74)*(1.-blocked);
+#endif
     float slide=ref.x-moonPosition.x+3.3*cos(time*.513)+6.36*a+4.19*c;
     float spread=31.+.171*max(0.,ref.y-350.);
     float glint=exp(-sq(slide/spread));
@@ -124,8 +147,27 @@ vec3 silk(vec2 uv) {
 
 vec3 landscape(vec2 uv){
     vec4 mountain=textureLod(relief,vec2(uv.x,uv.y*2.),max(.04,log2(float(textureSize(relief,0).x)/size.x))).rgba;
+#ifdef B31
+    // Across open water the sea picks up the low band of peach in the sky.
+    // Work on the level ray so the horizon follows the tilt of the coach.
+    float h=uv.y-.417;
+    vec3 sunset=dusk(vec2(uv.x,min(.417,uv.y)));
+    vec3 water=h>-.0012?silk(uv):vec3(0.);
+    water=mix(water,sunset*vec3(.88,.94,.99),.43*exp(-abs(h)*31.));
+    vec3 base=mix(sunset,water,smoothstep(-.0012,.0012,h));
+    float aloft=smoothstep(11.,56.,rise);
+    float air=.31+.16*aloft+.23*(1.-smoothstep(.005,.046,abs(h)));
+    mountain.rgb=mix(mountain.rgb,mountain.a*mix(vec3(.237,.302,.47),sunset,.27),air);
+    // At altitude the distant end of the cloud deck lies across the
+    // waterline. Veil the base of the peaks and the water together.
+    vec3 farCoast=base*(1.-mountain.a)+mountain.rgb;
+    float belt=exp(-sq((h-.006)/.032));
+    vec3 vapour=mix(vec3(.334,.379,.554),sunset,.34);
+    return mix(farCoast,vapour,.87*aloft*belt);
+#else
     vec3 base=uv.y<.417?dusk(uv):silk(uv);
     return base*(1.-mountain.a)+mountain.rgb;
+#endif
 }
 
 // Keep the exact cup and coaster. Estimate foreground coverage only where the

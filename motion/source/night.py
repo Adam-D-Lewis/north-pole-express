@@ -224,10 +224,10 @@ def paper(t):
     return np.array(rows, dtype="f4")
 
 
-def limits(t, spans):
+def limits(t, spans, odometer=ODOMETER):
     """Entry and exit distances in metres. Fade early reflections over 13 m."""
     a, b = min(spans, key=lambda pair: max(pair[0] - t, t - pair[1]))
-    dist = ODOMETER(np.array([a, b])) - ODOMETER(t)
+    dist = odometer(np.array([a, b])) - odometer(t)
     begin, end = dist
     k = PASSAGE["smooth"](begin, 13.0, -0.8) * PASSAGE["smooth"](end, -13.0, 0.8)
     return np.array([begin, end, k])
@@ -277,12 +277,12 @@ class Travel:
             640 + FOCAL * tan(max(-1.32, min(1.32, delta))),
             112.0,
         )
-        odometer = float(ODOMETER(t))
-        self.snow_time = odometer / SPEED
-        v["metres"].value = odometer
-        v["speed"].value = float(ODOMETER(t, nu=1))
-        panel = limits(t, self.tunnels)
-        shelter = limits(t, PASSAGE["GALLERIES"])
+        odometer = self.leg.odometer
+        self.snow_time = float(ODOMETER(t)) / SPEED
+        v["metres"].value = float(odometer(t))
+        v["speed"].value = float(odometer(t, nu=1))
+        panel = limits(t, self.tunnels, odometer)
+        shelter = limits(t, PASSAGE["GALLERIES"], odometer)
         v["portal"].value = panel.tolist()
         v["arcade"].value = shelter.tolist()
         if panel[2] > 0 or shelter[2] > 0 or not self.clear:

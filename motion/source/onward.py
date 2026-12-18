@@ -16,7 +16,7 @@ from time import monotonic
 
 import cv2
 import numpy as np
-from cabin import SCALE, Cabin, film, frames_for, render_fabric
+from cabin import SCALE, Cabin, directory, film, frames_for, render_fabric
 from fabric_library import library_for
 from herd import TAKE, Herd
 from journey import Ride
@@ -67,18 +67,41 @@ class LibraryCabin(Cabin):
         return cv2.convertScaleAbs(mix)
 
 
-def picture_cache(cache, width, samples, seat, *, extra=()):
+def extend_fabric(args, cache, seed, stock):
+    """Reuse the original B24 exposures in each new ride's cloth library."""
+    old = directory(cache, seed)
+    folder = directory(cache, stock)
+    if old.is_dir() and old != folder:
+        folder.mkdir(parents=True, exist_ok=True)
+        for k in range(len(seed)):
+            source = old / f"{k:05}.png"
+            out = folder / source.name
+            if source.is_file() and not out.exists():
+                try:
+                    out.hardlink_to(source)
+                except OSError:
+                    shutil.copyfile(source, out)
+    return render_fabric(cache, stock, args.engine, args.cpu)
+
+
+def picture_cache(cache, width, samples, seat, *, extra=(), exclude=()):
     """Include the derived motion in the key. An audio-only remix stays cheap."""
     key = sha256(str((width, samples, seat.folder.name)).encode())
     for values in (seat.keys, seat.eyes, seat.brass, seat.indices, seat.weights):
         key.update(values.tobytes())
     for path in sorted(SOURCE.iterdir()):
-        if path.suffix in {
-            ".py",
-            ".glsl",
-            ".vert",
-            ".frag",
-        } and not path.name.startswith("test_"):
+        if (
+            path.suffix
+            in {
+                ".py",
+                ".glsl",
+                ".comp",
+                ".vert",
+                ".frag",
+            }
+            and not path.name.startswith("test_")
+            and path.name not in exclude
+        ):
             key.update(path.read_bytes())
     for path in (TAKE, PROFILE, CLOTH, PILOT, ROOT / "mockups" / VIEWS["B19"], *extra):
         key.update(path.read_bytes())

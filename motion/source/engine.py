@@ -13,7 +13,7 @@ import numpy as np
 from bank import vec
 from bends import RAILHEAD, SHEDS
 from miniatures import GOLD, IRON, POWDER, SHADOW, SLATE, Model
-from rails import ODOMETER, PASSAGE
+from rails import PASSAGE
 from scipy.optimize import brentq
 from window_seat import SHUTTER, SOURCE
 
@@ -306,7 +306,7 @@ def aboard(w):
             tile.begin, tile.end = w.leg.entry - 12.0, w.leg.entry + 19.0
 
 
-def exhaust(leg):
+def exhaust(leg, *, cutoff=None):
     """Return emission times, arrival times, wheel turns and the cutoff.
 
     When the engine reaches a visible portal the last beats reach the
@@ -314,23 +314,33 @@ def exhaust(leg):
     """
     if leg.mouth is not None:
         end = brentq(
-            lambda t: ODOMETER(t) + leg.offsets[0] + STACK - leg.mouth,
+            lambda t: leg.odometer(t) + leg.offsets[0] + STACK - leg.mouth,
             leg.entry,
             leg.end,
         )
-    else:
+    elif cutoff is None:
         end = PASSAGE["TUNNELS"][5][0]
+    else:
+        end = cutoff
     t = np.linspace(leg.entry - 18.0, end + 2.0, 2001)
     x, z, u, v = leg.stock(t)[:, 0, :].T
-    point = np.column_stack((x + u * STACK, z + v * STACK))
+    forward = STACK
+    if hasattr(leg, "vertical"):
+        forward, top = leg.mounted(leg.vertical(t)[:, 0], STACK, RIM)
+    point = np.column_stack((x + u * forward, z + v * forward))
     # Refine the travel time to the seat as it moves towards the source.
+    # On the faster, climbing line two extra iterations account for both
+    # the height change and the motion during the previous estimate.
     lag = 0.0
-    for _ in range(2):
-        lag = np.linalg.norm(point - leg.path(t + lag)[:, :2], axis=1) / 340.0
+    for _ in range(4 if hasattr(leg, "vertical") else 2):
+        distance = np.linalg.norm(point - leg.path(t + lag)[:, :2], axis=1)
+        if hasattr(leg, "vertical"):
+            distance = np.hypot(distance, top - leg.cabin(t + lag)[:, 0])
+        lag = distance / 340.0
     arrival = t + lag
     if leg.mouth is not None:
         end = np.interp(end, t, arrival)
-    return t, arrival, ODOMETER(t) / (2 * pi * RADIUS), end
+    return t, arrival, leg.odometer(t) / (2 * pi * RADIUS), end
 
 
 def vapor(leg, t):
@@ -339,17 +349,19 @@ def vapor(leg, t):
     birth = np.floor(t * ticks) - np.arange(120)
     age = t - birth / ticks
     cohort = 1 + 0.129 * np.cos(birth * 2.63) + 0.092 * np.cos(birth * 1.6)
-    s = ODOMETER(t - age) + leg.offsets[0]
+    s = leg.odometer(t - age) + leg.offsets[0]
     x, z, u, v = leg.chord(s, 5.83).T
     wind = 0.35 + 0.27 * np.cos(birth * 0.253)
     growth = 1 - np.exp(-age * 1.17)
-    forward = STACK + 2.23 * growth - 2.31 * age
+    tube, outlet = STACK, RAILHEAD + RIM
+    if hasattr(leg, "vertical"):
+        tube, outlet = leg.mounted(leg.incline(s, 5.83), STACK, RIM)
+    forward = tube + 2.23 * growth - 2.31 * age
     side = 0.717 * age + 0.86 * np.sin(birth * 0.67 + age * 0.366) * growth
     xyz = np.column_stack(
         (
             x + u * forward + v * side,
-            RAILHEAD
-            + RIM
+            outlet
             + 0.056
             + age * (1.14 + wind)
             + 2.89 * growth
@@ -384,10 +396,13 @@ def vapor(leg, t):
     front = np.arange(24) * 0.713
     d = 8.17 + front
     x, z, u, v = leg.stock(t)[0]
+    level = RAILHEAD + 4.45 - 0.071 * front
+    if hasattr(leg, "vertical"):
+        d, level = leg.mounted(leg.vertical(t)[0], d, 4.45 - 0.071 * front)
     halo = np.column_stack(
         (
             x + d * u,
-            RAILHEAD + 4.45 - 0.071 * front,
+            level,
             z + d * v,
             0.984 + 0.197 * front,
             0.165 * np.exp(-0.172 * front),
@@ -423,7 +438,15 @@ class Locomotive:
             delta = (ride.stock(t + dt) - ride.stock(t - dt)) / (2 * dt)
             terrain["stock"].write(now.astype("f4"))
             terrain["advancing"].write(delta.astype("f4"))
-            terrain["mileage"].value = (t, float(ODOMETER(t)), float(ODOMETER(t, 1)))
+            if hasattr(ride, "vertical"):
+                slopes = ride.vertical(t)
+                rates = (ride.vertical(t + dt) - ride.vertical(t - dt)) / (2 * dt)
+                terrain["incline"].write(np.hstack((slopes, rates)).astype("f4"))
+            terrain["mileage"].value = (
+                t,
+                float(ride.odometer(t)),
+                float(ride.odometer(t, 1)),
+            )
             terrain["lampAxis"].value = tuple(now[0])
             self.buffer.write(vapor(ride, t))
         else:

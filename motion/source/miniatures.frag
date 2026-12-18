@@ -11,6 +11,17 @@ uniform vec4 stage;
 uniform vec2 velocity;
 uniform vec4 course=vec4(0.,0.,1.,0.);
 uniform float time;
+#ifdef B29
+in float formed;
+#elif defined(B28)
+uniform float headway;
+#endif
+#ifdef B30
+in float alongLine;
+uniform vec2 front;
+uniform float rise;
+uniform vec4 incline[8];
+#endif
 #ifdef B26
 uniform vec4 lampAxis;
 #endif
@@ -173,12 +184,25 @@ vec3 contact(vec3 p,vec3 c){
 }
 
 void main(){
+#ifdef B29
+    // Clip in actual track metres. One wave crosses both rails and every
+    // sleeper, including its reflection, even within a shutter interval.
+    if(pigment.x>=45. && pigment.x<53. && (pass<2 || formed<0.))discard;
+#elif defined(B28)
+    // The final pair of rails is made of light. Its forward edge follows
+    // the locomotive. It casts no permanent shadow over the entrance.
+    if(pigment.x>=45. && pigment.x<48. && (pass<2 || pigment.y>headway+22.)) discard;
+#endif
     if(pass<2){frag=vec4(1.);return;}
     if(position.y < -13.8) discard;
     vec3 p=position;
     vec3 n=normalize(N);
     vec2 shift=time*velocity+course.xy;
+#ifdef B30
+    vec3 look=normalize(vec3(-shift.x,rise,-shift.y)-p);
+#else
     vec3 look=normalize(vec3(-shift.x,0.,-shift.y)-p);
+#endif
     float d=dot(p.xz+shift,course.wz);
     int m=int(pigment.x+.5);
     float seed=pigment.y;
@@ -259,6 +283,44 @@ void main(){
         if(m==17)c=vec3(2.84,.16,.049);
         if(m==18)c=vec3(.084,1.63,.77);
         if(m==19)c=vec3(2.38,1.46,.54);
+#ifdef B29
+    } else if(m>=45 && m<=53){
+        float rush=exp(-.48*formed);
+        float frost=1.-smoothstep(17.,54.,formed);
+        seed=fract(seed*5.973);
+        float flash=.5+.5*sin(16.25*seed+time*3.15);
+        float sparkle=pow(flash,3.);
+        hot=true;
+        if(m==45)c=vec3(.76,1.04,1.37)*(.96+.14*edge+.17*grain);
+        if(m==46)c=vec3(1.72,1.19,.59)*(.92+.46*sparkle);
+        if(m==47)c=vec3(1.33,1.78,2.38)*(.31+sparkle);
+        if(m==48)c=vec3(.019,.029,.071);
+        if(m==49)c=vec3(.066,.052,.087)*(.72+.26*grain+.21*seed);
+        if(m==50)c=vec3(.54,.332,.217)*(.73+.44*seed+.16*grain);
+        if(m==51)c=vec3(.137,.274,.41);
+        if(m==52)c=vec3(.57,.74,.84);
+        if(m==49||m==50)c+=frost*vec3(.38,.62,.77)*(.94+.29*grain);
+        if(m==45)c+=frost*vec3(.38,.47,.68);
+        if(m==53)c=vec3(2.47,3.15,3.5);
+        c+=rush*vec3(.48,.79,.93);
+#ifdef B30
+        // The flash on polished steel stretches as the wave accelerates.
+        if(m==45)c+=vec3(.49,.91,1.33)*exp(-formed/max(2.,front.y*.066));
+    } else if(m==54){
+        hot=true;
+        c=fract(pigment.y*87.89)>.8?vec3(3.4,2.31,1.03):vec3(1.38,2.59,3.82);
+#endif
+#elif defined(B28)
+    } else if(m>=45 && m<=47){
+        float reach=seed-headway;
+        float fired=smoothstep(0.,16.,reach+17.)*(1.-smoothstep(10.,22.,reach));
+        float glint=.5+.5*sin(1.491*seed+time*3.91);
+        hot=true;
+        c=vec3(.34,.584,.783)+vec3(.36,.471,.627)*(.24*edge+glint*.54+fired*.94);
+        if(m==46)c=mix(vec3(1.08,1.68,1.89),vec3(2.67,1.537,.618),glint);
+        if(m==47)c*=.94+1.12*glint;
+        c*=1.-.75*smoothstep(13.,22.,reach);
+#endif
 #ifdef B27
     } else if(m>=40 && m<=44){
         float mottling=fleck(vec2(p.x+p.z,p.y)*6.471);
@@ -410,13 +472,21 @@ void main(){
     }
 #endif
 #ifdef B26
+#ifdef B30
+    if((m<32 || (m>=45&&m<=52)) && dot(lampAxis.zw,lampAxis.zw)>.5){
+#else
     if(m<32 && dot(lampAxis.zw,lampAxis.zw)>.5){
+#endif
         vec2 delta=p.xz-lampAxis.xy;
         float ahead=dot(delta,lampAxis.zw)-8.2;
         if(ahead>0. && ahead<46.){
             float side=dot(delta,vec2(lampAxis.w,-lampAxis.z));
             float r=1.37+.207*ahead;
-            float w=exp(-(sq(side)+sq(p.y-1.79+.144*ahead))/sq(r));
+            float lampHeight=1.79-.144*ahead;
+#ifdef B30
+            lampHeight+=incline[0].x+sin(incline[0].y)*(8.2+ahead);
+#endif
+            float w=exp(-(sq(side)+sq(p.y-lampHeight))/sq(r));
             w*=1.-smoothstep(8.,46.,ahead);
             c+=w*vec3(.64,.341,.137)*(.46+.43*sky);
         }
@@ -424,6 +494,35 @@ void main(){
 #endif
     float mist=smoothstep(21.,229.,d);
     c=mix(c,vec3(.075,.162,.327),mist*(hot?.25:.44));
+#ifdef B31
+    // Let the more distant rows of town and treetops recede into the
+    // same blue air as the headlands. Leave the magic itself alone.
+    if(m<32) {
+        float air=smoothstep(183.,580.,d)*(.54+.17*smoothstep(21.,61.,rise));
+        c=mix(c,vec3(.222,.277,.438),air*(hot?.74:1.));
+    }
+#endif
+#ifdef B30
+    if(m>=45 && m<=53){
+        float distant=smoothstep(204.,667.,alongLine);
+        c=mix(c,vec3(.39,.46,.66),distant*(m==53?.32:.84));
+        if(m==53)c*=1.+1.2*smoothstep(104.,434.,alongLine);
+    }
+#endif
+#ifdef B28
+    // The water integrates light across a tall cone. Preserve the radiance
+    // of a tiny window or lens when it is filtered into that cone.
+    if(pass==2 && m==38)c*=vec3(3.48,3.06,2.74);
+    if(pass==2 && m==39)c*=13.3;
+    if(pass==2 && m>=45 && m<=47)c*=vec3(.46,2.6,5.44);
+#ifdef B29
+    if(pass==2 && m==53)c*=vec3(.66,2.33,5.63);
+#endif
+#endif
     c*=mix(.48,1.,smoothstep(-13.8,-13.03,p.y));
     frag=vec4(c,1.);
+#ifdef B30
+    // Extinction in the far reaches of the bank, including the mirror pass.
+    if(m>=45 && m<=53)frag*=1.-smoothstep(505.,690.,alongLine);
+#endif
 }

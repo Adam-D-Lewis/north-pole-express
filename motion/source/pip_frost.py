@@ -100,13 +100,25 @@ def expression(p, q):
             laugh = q["laugh"]
             u = 471 - 10.0 * smile
             v = 320 - 8.0 * smile
-            top = curve((u, v), (476, 325 + 5 * smile), (499, 323 + 5 * smile), (511, 301))
+            # Round the lips when the pat finds an empty cap. Preserve the
+            # little dimple and the cheek position through the change.
+            oh = q.get("surprise", 0)
+            u += (476 - u) * oh
+            v += (321 - v) * oh
+            upper = (
+                (u, v),
+                (476 + oh * 2, 325 + 5 * smile - 14 * oh),
+                (499 - oh * 6, 323 + 5 * smile - 15 * oh),
+                (511 - 16 * oh, 301 + 17 * oh),
+            )
+            top = curve(*upper)
             if laugh > 0.013:
-                m = curve((u, v), (476, 325 + 5 * smile), (499, 323 + 5 * smile), (511, 301))
-                m.cubicTo(499, 323 + 24 * laugh + 5 * smile, 476, 325 + 9 * laugh + 5 * smile, u, v)
+                m = curve(*upper)
+                m.cubicTo(499 - 4 * oh, 323 + 24 * laugh + 5 * smile - 7 * oh,
+                          476, 325 + 9 * laugh + 5 * smile + 2 * oh, u, v)
                 p.body(m, linear((0, 315), (0, 335), "23182a", "521e25", "de6950"), None)
                 with p.clip(m):
-                    p.line(top, 9.6, "ffe9ce")
+                    p.line(top, 9.6 * (1-oh), "ffe9ce")
             p.taper(top, 4.6, "37202e", 2.1)
             p.taper(curve((u - 2, v + 4), (u - 2, v - 1), (u + 4, v - 4)), 2.6, "793c3c")
             p.oval(511, 300, 6, 8, radial(511, 301, 8, "78292cd0", "723c2700"))

@@ -53,6 +53,44 @@ class Route(unittest.TestCase):
         grid = self.study["relief"]
         self.assertEqual(len(base64.b64decode(grid["cells"])), grid["w"] * grid["h"])
 
+    def test_first_visit_looks_out_the_right_window_at_the_taps(self):
+        start, end, place, _ = self.study["visits"][0]
+        self.assertEqual((start, end, place), (47, 73, "Mo i Rana"))
+        ridge = json.loads((ROOT / "motion/source/sets/rana.json").read_text())
+        # Match the first moving leg of the railway clock. The location in
+        # the film lies between two points of the 50 m map.
+        r = self.rail
+        km = np.interp(start, [14, 295], [r["start"], 512.65])
+        self.assertAlmostEqual(ridge["reference"], km, places=3)
+        points = np.asarray([p[:2] for p in r["points"]])
+        grid = r["start"] + r["step"] * np.arange(len(points))
+
+        def at(k):
+            return np.array([np.interp(k, grid, a) for a in points.T])
+
+        np.testing.assert_allclose(at(km), ridge["origin"], rtol=0, atol=1)
+        look = np.arctan2(*(at(km + 0.1) - at(km - 0.1))) + ANGLE
+        self.assertAlmostEqual(np.rad2deg(look), ridge["grid_bearing"], delta=0.4)
+        a, b, step = ridge["samples"]
+        self.assertEqual(len(ridge["layers"]), 5)
+        for layer in ridge["layers"]:
+            self.assertEqual(len(layer["crest"]), (b - a) // step + 1)
+            self.assertTrue(np.isfinite(layer["crest"]).all())
+
+    def test_third_visit_starts_at_the_real_terminus(self):
+        start, end, name, _ = self.study["visits"][2]
+        self.assertEqual((start, end, name), (4478, 4502, "Bodø"))
+        ridge = json.loads((ROOT / "motion/source/sets/bodo.json").read_text())
+        self.assertEqual(ridge["reference"], self.rail["end"])
+        np.testing.assert_allclose(
+            self.rail["points"][-1][:2], ridge["origin"], atol=0.51
+        )
+        a, b, step = ridge["samples"]
+        self.assertEqual(len(ridge["layers"]), 5)
+        for layer in ridge["layers"]:
+            self.assertEqual(len(layer["crest"]), (b - a) // step + 1)
+            self.assertTrue(np.isfinite(layer["crest"]).all())
+
     def test_right_window_position_agrees_with_the_film(self):
         ridge = json.loads((ROOT / "motion/source/sets/nervatnet.json").read_text())
         r = self.rail

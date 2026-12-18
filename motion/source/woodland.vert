@@ -5,6 +5,7 @@ in vec3 tree;
 uniform vec2 ride;
 uniform vec4 course=vec4(0.,0.,1.,0.);
 uniform float time;
+uniform float climb=0.;
 out vec3 branch;
 out float elevation;
 out float tone;
@@ -30,6 +31,7 @@ void main(){
     p.x+=h*.081*(seed-.5)*base;
     elevation=p.y;
     branch=p;
+    p.y-=climb;
     tone=.41+.21*seed-.24*cos(a+.44)+.099*rnd(row+seed)+.29*float(corner==2);
     p.xz=mat2(course.z,course.w,-course.w,course.z)*(p.xz+time*ride+course.xy);
     vec2 screen=vec2(.5,.417)+p.xy/p.z*vec2(.801,-.801*16./9.);

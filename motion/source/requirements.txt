@@ -40,3 +40,6 @@ torchaudio==2.10.0+cu130
 # Hand-drawn frost for the B15 animation.
 skia-python==144.1
 pybind11==3.1.0
+
+# Scene-linear station and conductor exposures for B33.
+OpenEXR==3.5.5

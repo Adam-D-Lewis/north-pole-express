@@ -33,6 +33,13 @@ const visitTitles = [
 ];
 const scene = [3390, 3435, 3480];
 const reviewEnd = scene[0] + 600;
+// A film may include quiet travel on either side of a visit. Keep its
+// playback clock independent of the times Pip is on the glass.
+const films = [
+  [0, 90, "#opening-film", "B33"],
+  [scene[0], reviewEnd, ".watch", "B27"],
+  [visits[2][0], visits[2][1], "#bodo-film", "B29"],
+];
 // Times in the ten-minute film. The map always shows the surveyed railway.
 const windowScenes = [
   [
@@ -959,12 +966,16 @@ function show() {
       "The track follows the changing valley up from Mo i Rana. Keep the river glimpses between trees and let the spruce thin as we climb toward the plateau.";
   }
   episode.textContent = review ? "B27 · Rail km " + k.toFixed(1) : banner;
-  if (review) {
-    const stamp = clock(offset).slice(3);
+  const screening = films.find(([a, b]) => t >= a && t < b);
+  if (screening) {
+    const [start, , selector, film] = screening;
+    const clip = document.querySelector(selector);
+    const elapsed = t - start;
+    const stamp = clock(elapsed).slice(3);
     const link = document.createElement("a");
-    link.href = document.querySelector(".watch").href + "#t=" + offset;
+    link.href = clip.href + "#t=" + elapsed;
     link.textContent = "Play " + stamp;
-    link.setAttribute("aria-label", "Play B27 from " + stamp + " in the right window");
+    link.setAttribute("aria-label", `Play ${film} from ${stamp} in the right window`);
     episode.append(link);
   }
   $("place").textContent = place;

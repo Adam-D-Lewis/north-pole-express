@@ -38,10 +38,10 @@ from snowscape import Field, birch, edge, home, lamp_post, region, stand, tree
 from stations import shelter
 
 
-def ketch(w):
+def ketch(w, *, anchor=None, yaw=None):
     """A varnished hull with two stepped masts, stowed sails and an anchor buoy."""
-    p = w.site(104.1, 83, WATER)
-    g = Model(p, 2481, w.facing(104.1, -0.229))
+    p = w.site(104.1, 83, WATER) if anchor is None else anchor
+    g = Model(p, 2481, w.facing(104.1, -0.229) if yaw is None else yaw)
 
     def hull(s, a, v):
         width = 2.69 * (1.0 - a**4) * (0.94 + 0.14 * a) * (0.7 + 0.3 * v)

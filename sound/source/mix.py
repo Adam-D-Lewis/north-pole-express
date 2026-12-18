@@ -206,7 +206,7 @@ def bed(secs, moving, *, wheels=None):
     return y
 
 
-def foyer(y):
+def foyer(y, *, taps=True):
     # Boots, a gentle door close and a sliding catch before departure.
     for k, at in enumerate(
         [0.95, 1.63, 2.275, 2.90, 8.36, 8.945, 9.54, 28.8, 29.77, 33.66, 34.335, 35.2]
@@ -311,6 +311,8 @@ def foyer(y):
             0.0068,
         )
     # Two tentative taps on the glass as Pip arrives.
+    if not taps:
+        return
     for at, level in [(46.9, 0.96), (47.17, 0.72)]:
         click(
             y,
@@ -325,18 +327,7 @@ def foyer(y):
         )
 
 
-def release(moving, output_dir, *, continuous_seconds=None, wheels=None):
-    """Keep one unbroken take for a longer ride, or make the original sketches."""
-    if continuous_seconds is not None:
-        if not moving or not (30 <= continuous_seconds <= 260 or wheels is not None):
-            raise ValueError("Choose 30–260 seconds of the moving carriage recording")
-        seconds = continuous_seconds
-    else:
-        seconds = 66 if moving else 60
-    y = bed(seconds, moving, wheels=wheels)
-    if not moving:
-        foyer(y)
-    t = np.arange(len(y)) / rate
+def room(y):
     # Soft carriage reflections of the small details. High-pass to avoid boomy bass.
     o = y.copy()
     for j in (0, 1):
@@ -349,16 +340,36 @@ def release(moving, output_dir, *, continuous_seconds=None, wheels=None):
         )
         o[:, j] += sig.oaconvolve(impulse, filt(y[:, j], 96, 5200), mode="full")[: len(y)]
         o[:, j] = filt(o[:, j], 34, 7800, 2)
+    return o
+
+
+def opening_levels(t):
+    """Additional breathing room for the three spoken cues."""
+    vol = 1.08 + 0.68 * (1 - smooth(t, 11, 23))
+    for start, end, db in [(3.8, 8.4, -1.7), (19.7, 28.1, -2.9), (37.8, 43.3, -3.6)]:
+        vol *= 1 - (1 - 10 ** (db / 20)) * smooth(t, start - 0.7, start + 0.2) * (
+            1 - smooth(t, end, end + 1.1)
+        )
+    return vol
+
+
+def release(moving, output_dir, *, continuous_seconds=None, wheels=None):
+    """Keep one unbroken take for a longer ride, or make the original sketches."""
+    if continuous_seconds is not None:
+        if not moving or not (30 <= continuous_seconds <= 260 or wheels is not None):
+            raise ValueError("Choose 30–260 seconds of the moving carriage recording")
+        seconds = continuous_seconds
+    else:
+        seconds = 66 if moving else 60
+    y = bed(seconds, moving, wheels=wheels)
+    if not moving:
+        foyer(y)
+    t = np.arange(len(y)) / rate
+    o = room(y)
     gain = 0.048 / np.sqrt(np.mean(o[int(rate * 25) :] ** 2))
     o *= gain
     if not moving:
-        # Additional breathing room for the three spoken cues.
-        vol = 1.08 + 0.68 * (1 - smooth(t, 11, 23))
-        for start, end, db in [(3.8, 8.4, -1.7), (19.7, 28.1, -2.9), (37.8, 43.3, -3.6)]:
-            vol *= 1 - (1 - 10 ** (db / 20)) * smooth(t, start - 0.7, start + 0.2) * (
-                1 - smooth(t, end, end + 1.1)
-            )
-        o *= vol[:, None]
+        o *= opening_levels(t)[:, None]
         o *= ((0.15 + 0.85 * smooth(t, 0.0, 1.12)) * (1 - smooth(t, 57.1, 60)))[:, None]
     elif continuous_seconds is None:
         # Equal power overlap at matching rail joints to keep the long interior ambience seamless.

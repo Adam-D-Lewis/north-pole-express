@@ -1,16 +1,34 @@
 # North Pole Express
 
-A three-hour Christmas train ride in development. From a window seat, we watch a miniature winter landscape pass by. Pip, an elf made of frost, draws animals on the glass. Later we spot them outside along the route.
+**[Watch North Pole Express](motion/North-Pole-Express.mp4)** · Six minutes · 720p at 48 fps · Stereo
+
+Take the window seat from Mo i Rana to the North Pole. A little elf made of frost draws a reindeer on the glass. Keep an eye on the red pom-pom on his hat.
+
+[How the short was made](North%20Pole%20Express.md#b34--north-pole-express) · [Sound and credits](sound/Source.md#b34--north-pole-express)
+
+## The three-hour journey in development
+
+**Approved opening** · [B33 — All Aboard](motion/B33-all-aboard.mp4) follows the first 90 seconds from Mo i Rana station to the river. The conductor raises his lantern, the train pulls away and we meet Pip. The voice cues are open for recording. [Shot notes and rebuild](North%20Pole%20Express.md#b33--all-aboard)
 
 **Plan the ride** · Open [The night run](route/index.html) locally to follow the three-hour clock, compare both sides of the railway and jump to [Pip’s five visits](North%20Pole%20Express.md#pips-five-visits). The terrain study ends at Bodø. [Open story and production decisions](North%20Pole%20Express.md#what-still-needs-designing)
 
-**For review** · [B27 — Across the sound](motion/B27-across-the-sound.mp4) runs ten minutes at 1080p and 48 fps. It brings back the quiet ride and lets our carriage finish both turns. Watch the engine from the window and follow the same film from above at the [timber trestle](route/index.html#trestle) or [stone viaduct](route/index.html#viaduct). [Shot notes](North%20Pole%20Express.md#b27--across-the-sound)
+**Pip reference** · [B32 — The Pom-Pom Thief](motion/B32-the-pom-pom-thief.mp4) covers [Pip’s first visit](route/index.html#pip-1) in 30 seconds. At 0:16 the calf nuzzles his mitten. Watch the hat when he bows. [Shot notes and rebuild](North%20Pole%20Express.md#b32--the-pom-pom-thief)
 
-**Current reference** · [B24 — Nervatnet](motion/B24-nervatnet.mp4) is the approved 90-second ride. The reindeer pass at 0:53 and a sled waits at the landing at 1:18. [Rebuild instructions](North%20Pole%20Express.md#b24--nervatnet)
+**Sea crossing reference** · [B31 — The Home Shore](motion/B31-the-home-shore.mp4) runs 1:20 at 720p and 48 fps. Look out to sea under the sparks at 0:14. By 0:38 the turn brings the station and the line we took into Bodø back into view. [Shot notes and rebuild](North%20Pole%20Express.md#b31--the-home-shore) · [Where the climb could fit in the full ride](North%20Pole%20Express.md#a-possible-flight-over-the-sea)
+
+**Quiet ride reference** · [B24 — Nervatnet](motion/B24-nervatnet.mp4) is the approved 90-second ride. The reindeer pass at 0:53 and a sled waits at the landing at 1:18. [Rebuild instructions](North%20Pole%20Express.md#b24--nervatnet)
 
 The videos and interactive style comparison use Git LFS. In a fresh clone with Git LFS available, run `git lfs install --local` and `git lfs pull` before playing or rebuilding shots. Keep model downloads and temporary renders outside the project folder.
 
 ## Find your way around
+
+[B30 — Above the Clouds](motion/B30-above-the-clouds.mp4) is the first climbing test, before the mainland was built. [Shot notes](North%20Pole%20Express.md#b30--above-the-clouds)
+
+[B29 — The Starlight Rails](motion/B29-the-starlight-rails.mp4) is the 24-second test of [Pip’s third visit](route/index.html#pip-3) with a shorter lead over level water. [Shot notes](North%20Pole%20Express.md#b29--the-starlight-rails)
+
+[B28 — The Last Stop on the Map](motion/B28-the-last-stop-on-the-map.mp4) is the original Bodø crossing at a steady 14 mph. [Shot notes](North%20Pole%20Express.md#b28--the-last-stop-on-the-map)
+
+[B27 — Across the sound](motion/B27-across-the-sound.mp4) runs ten minutes at 1080p and 48 fps. Follow the same film from above at the [timber trestle](route/index.html#trestle) or [stone viaduct](route/index.html#viaduct). [Shot notes](North%20Pole%20Express.md#b27--across-the-sound)
 
 [B26 — Around the bend](North%20Pole%20Express.md#b26--around-the-bend) introduced the locomotive, decorated tunnels and smaller fox. [B25 — The paper stars](North%20Pole%20Express.md#b25--the-paper-stars) is the reference for the gentler carriage movement and seven paper stars.
 

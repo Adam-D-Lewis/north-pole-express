@@ -12,17 +12,18 @@ Use the closest successful shot as the starting point. The story below describes
 | --- | --- | --- |
 | Miniature world | [B1](motion/B1-handcrafted-miniature.mp4) for felt animals, textured wool, carved wood and winter light. Use softened edges, irregular painted boards and the same soft snow on the rooftops and peaks. Save visible stitches for a few seams in the hills. | Compare a frame at viewing size. A wooden house and a felt mountain should look as though they share one miniature set, with the same direction of light and scale of detail. |
 | Window seat | [B21](#b21--lamplight) is the approved view, based on [B14](mockups/B14-vertical-curtain.png). Keep the low sill, cocoa on the left, both curtains and a little walnut beyond the right jamb. Leave the hanging star out of the window. | Check the rim and the hole in the handle as snow and dark trees pass behind them. Keep the cup planted on its coaster. |
-| Carriage movement | Start with [B25’s quiet ride](#b25--the-paper-stars). The extra rocking in B26 was too strong. Keep [B22’s](#b22--a-little-sway) separate movements of the brass caps, loose strands and wool hems. | Let the sill settle between wheel impacts. Keep the horizon steady. Save the latch and its sound for a few strong joints. For starting from rest see [departure](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) at 0:13. |
+| Carriage movement | Use [B33](#b33--all-aboard) for departures and [B25’s quiet ride](#b25--the-paper-stars) at speed. The extra rocking in B26 was too strong. Keep [B22’s](#b22--a-little-sway) separate movements of the brass caps, loose strands and wool hems. | Watch B33 at 0:12–0:14 for the gentle pull, brief latch rattle and delayed swing of the tassels. Let the sill settle between wheel impacts. Keep the horizon steady. Save the latch and its sound for a few strong joints. |
 | Seeing the train ahead | Use [one continuous track](#b27--across-the-sound) for both ends of the train. Allow extra distance between our seat and the engine when a wider bend would hide it. | Follow our seat across the same bridge and through the same portal. Let a return bend restore the surveyed direction. Check the view on both sides of every tunnel. |
-| Trees and shorelines | Plant on the finished snow surface after cutting bays and setting the limits of each scene. Keep the same seeds for the rest of the forest. | Run the [ground check](motion/source/test_woodland.py). Look for exposed trunk ends in front of distant houses, lamps standing in water and trees visible through tunnel mouths. |
+| Trees and shorelines | Plant on the finished snow surface after cutting bays and setting the limits of each scene. Keep the same seeds for the rest of the forest. For a bend like [Bodø](#b31--the-home-shore), build the approach all the way back to where the camera can see it. | Run the [ground check](motion/source/test_woodland.py). Look for exposed trunk ends in front of distant houses, lamps standing in water and trees visible through tunnel mouths. Check that the open sea stays clear after adding the felt folds and trees. |
 | Sky and water | Use [Mo i Rana at 0:56](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) for the first stretch of evening. Keep one sky clock across shots. Let changes in bearing and time move the moon, stars and moonlit path together. | Compare adjacent shots at speed. Ease the last light out of the horizon. Keep the same ripples and indigo base, with less chop in a sheltered inlet. Let the reflections break into streaks beneath the actual lamps. |
 | Passing scenery | [B12](motion/B12-passing-the-island.mp4) and the moving landscape in [B15](motion/B15-Pips-first-snowflake.mp4). Use [the window renderer](motion/source/window_seat.py) at 48 fps with a 1/96-second exposure. | Watch a moving clip. The island must pass the window, distant peaks must drift, and nearby objects should remain comfortable to watch. Place the track, train and scenery in the same world. Keep the cup still for now. |
 | Wildlife outside | Start with B1's **local Wan 2.2 image-to-video** method for short performances. A standing animal turning to watch the train was especially convincing. | Review feet, weight shifts, eyes, silhouette and size across the take. B1 only tested small gestures. Check a leap or walk separately. Keep travel and camera timing under control when combining layers. |
-| Pip on the glass | [B16](mockups/B16-simpler-Pip.png) for the plain coat, one scarf tail and trousers fitted into the boots. [B17](motion/B17-the-little-hop.mp4) tests a folded beanie and a Wan reaction beginning at 11.5 s. Use [the articulated drawing](motion/source/pip_coat.py) to start each performance. | Check the hat, scarf, eyes and both boot cuffs in several poses. Generate short reactions in isolation. Check the acting against the other character. Keep the timed magic under direct control. |
+| Pip on the glass | Start with [B32’s first visit](#b32--the-pom-pom-thief) for the acting and [B16](mockups/B16-simpler-Pip.png) for costume details. Keep [one articulated Pip](motion/source/pip_coat.py) throughout. Use short isolated Wan takes for timing, as in [B17](motion/B17-the-little-hop.mp4). | Check the hat, scarf, eyes and both boot cuffs in several poses. Watch both characters together. Give the audience time to notice a surprise before Pip reacts. |
 | Magic and contact | Keep the [snowflake path](motion/source/snowfall.py), branching frost, reveal and mitten contact on the same clock. Pip lives on the pane. | Watch at normal speed. The flake should dissolve into the creature, leaving its chest clear. A planted hoof stays on its frost branch. Check leg lengths and the nose against the moving mitten. |
+| North Pole arrival | [B34](#b34--north-pole-express) brings B33’s carriage to a stop. Use the [platform camera](motion/source/polar_track.py) for both the miniature set and any object that crosses onto the glass. | Track the red yarn from the calf’s antler to Santa’s mitten, then across the glass to Pip’s hat. Check the lamp in front of the post elf and the last three brass contacts as the train slows. |
 | Sound and review | Use [B20](motion/B20-the-quiet-minute.mp4) for the pace of a quiet stretch and the [carriage mix](sound/Source.md#the-quiet-minute) for the ride along the inlet. Use [B23](#b23--the-brass-latch) when the window latch moves. Keep the conductor script for a later recording. | Use one still for a design choice or one short clip for movement. Check both in the actual framing. Keep review files separate from temporary renders. |
 
-For new experiments, see [animation guidance](docs/animation.md) and [external model prices](docs/model-pricing.md). Local Wan 2.2 remains the starting point.
+For new experiments, see [animation guidance](docs/animation.md) and [external model prices](docs/model-pricing.md). Local Wan 2.2 remains the starting point. Keep OpenRouter’s Zero Data Retention (ZDR) on by default. If a take needs an exception, ask first and include the model, what would be sent and the estimated cost.
 
 ### How to reuse a performance
 
@@ -36,7 +37,7 @@ From the project root, use the [pinned Python environment](motion/source/require
 
 ## The window that knows the way
 
-*Story proposal for the full film. The short window tests explore the first part of the encounter. The pom-pom gag and conductor are still to come.*
+*Story proposal for the full film. [B33](#b33--all-aboard) takes us from the platform through the first encounter. The conductor’s lines are for a later recording.*
 
 Through the glass comes a warm call from the platform. “All aboard! All aboard for the North Pole!” A door closes. The brass latch trembles as the train pulls away.
 
@@ -79,9 +80,21 @@ Follow the northern stretch of Norway’s Nordland Railway in compressed time. L
 
 The [Nordland Railway guide](https://www.visitnorway.com/plan-your-trip/getting-around/by-train/nordland-line/) describes the river, stone markers, reindeer and change of forest. The train beyond Bodø is imaginary. The far north draws on [Lofoten in winter](https://www.visitnorway.com/places-to-go/northern-norway/the-lofoten-islands/winter/) and the [Norwegian Polar Institute’s account of Svalbard bears](https://npolar.no/en/species/polar-bear/).
 
+### A possible flight over the sea
+
+One long climb between Lofoten and Svalbard would give the crossing a shape. These are proposed beats for the imaginary line. The chapter times and Pip’s visits stay where they are.
+
+- **01:15–01:35 · Low over the water.** Stay close enough to see the ends of the fishing piers and their broken reflections. Pass the last red cabins in Lofoten. A whale surfaces twice, then shows its flukes. Give the rings time to disappear.
+- **01:35–01:42 · The climb.** On a long bend the engine rises above the horizon first. Our coach reaches the same slope a little later. The lights of a fishing boat draw together below us. For a few seconds the window goes milky white and we catch the warm reflection of the carriage.
+- **01:42–01:49 · Above the clouds.** A few stars dip together in the same rhythm as the whale. Its whole outline comes into view as it swims alongside. Let it slip away. Run faster here, with soft cloud banks at different distances and glimpses of dark water and ice through the gaps.
+- **01:49–01:55 · Back down.** What looks like another bank of cloud resolves into the blue face of a glacier. Ease off the speed before the ice comes close. Settle back to a low, quiet ride in time for Pip and the bear cub.
+- **01:55–02:50 · Across the ice.** After the bears, let broad black channels narrow between the floes. Drift past ridges of piled snow. One amber light becomes a line of lanterns, then the elves on ladders, then the first workshop roofs. Save the strongest aurora for this stretch.
+
+Keep the wheels audible through the cloud. The first clue to our speed can be the spacing of the clacks. Let the rails carry every car along the same grade, with a gradual change in pitch as each pair of bogies reaches it. Leave long stretches between discoveries.
+
 ### Pip’s five visits
 
-The five actions are in the original outline. These exact windows and the handoff through the pane are proposals. They give Pip 1 minute 54 seconds in three hours. A child who missed a visit should still be able to enjoy the next one. The conductor never explains a trick.
+[B33](#b33--all-aboard) sets the timing of Pip’s first visit. The remaining four windows are proposed. Together they give Pip 1 minute 54 seconds in three hours. A child who missed a visit should still be able to enjoy the next one. The conductor never explains a trick.
 
 | Film time | Place | Action on the glass |
 | --- | --- | --- |
@@ -91,13 +104,13 @@ The five actions are in the original outline. These exact windows and the handof
 | 01:55:12–01:55:32 | Svalbard | Pip coaxes a small bear out of a snowflake. It yawns. Pip stifles a yawn of his own and the glass clears. A few seconds later the real cub gives exactly the same yawn. |
 | 02:51:28–02:51:56 | North Pole | Santa lifts the red pom-pom from a reindeer’s antler and holds it against the glass. The wool turns to red frost under his palm. Pip lifts it onto his hat. The deer leans in. Both mittens clamp down. |
 
-**Continuity.** Keep the red pom-pom missing from the first theft until the platform. The second one is white. The [opening rehearsal](sound/opening.mp3) already has taps at 00:00:46.90 and 00:00:47.17. Give the original a single loose curl of red yarn so we can recognize it on the antler. Pip always lives in the frost. The snowflake disappears as it branches into an animal, leaving the chest clear. Start with [B17’s nose and mitten contact](motion/B17-the-little-hop.mp4) and [B19’s reveal](motion/B19-skybound.mp4). The theft, journey out to sea, bear and reunion still need performance tests.
+**Continuity.** Keep the red pom-pom missing from the [first theft](#b32--the-pom-pom-thief) until the platform. The second one is white. Reuse [B32’s loose curl of yarn](motion/source/stolen_wool.py) so we can recognize the original on the antler. Pip always lives in the frost. The snowflake disappears as it branches into an animal, leaving the chest clear. Start with [B17’s nose and mitten contact](motion/B17-the-little-hop.mp4), [B19’s reveal](motion/B19-skybound.mp4) and [B28’s bare hat and sidestep](#b28--the-last-stop-on-the-map). The replacement, bear and reunion still need performance tests.
 
 #### The turn at Bodø
 
 [Try the bend in the route study](route/index.html#curve). The projection uses the window renderer’s lens and direction. With an engine 234 m ahead, 18 m between car centres and a 105° right turn, a 95 m bend brings the centre of the engine into the opening for about 13 seconds. Two coach centres also clear the curtain at the best angle. At 120 m the engine has about five seconds alone. At 160 m it stays hidden. Those radii describe the imaginary track over the sea.
 
-For the first test with Pip, start with [B27’s moving train](#b27--across-the-sound). The engine is 282 m ahead of us in this version. Recheck the radius with the longer train before placing Pip’s line. Let his last stroke settle **low on the glass near the forward curtain**. Use the brightest coach windows to pick it up. Check that the returning glints break up in the waves and the far shore turns with the train.
+[B28](#b28--the-last-stop-on-the-map) tests the longer train from [B27](#b27--across-the-sound). The engine is 282 m ahead. From this seat the windows themselves form an almost horizontal row. Their reflections make a much deeper curve, low on the glass near the forward curtain.
 
 ### What our seat can see
 
@@ -111,7 +124,7 @@ There are roughly 231 km between the railway references for the two stations. At
 ### What still needs designing
 
 1. **Choose the views.** Use the route study to select a short list of bends, river openings, tunnel reflections and station approaches. Verify the close view with references before building. A 50 m terrain grid misses trees, buildings, embankments and bridges. Decide whether an occasional glance into the aisle earns the extra carriage work.
-2. **Prove the two story tricks.** Try the pom-pom theft in the approved window and the curve out of Bodø. For the bend, put every car on the same track and use its actual reflection. Check that the train ahead takes over Pip’s line from a believable angle. These tests decide how the opening and the crossing work.
+2. **Continue up the valley.** Pick up [B33](#b33--all-aboard) at 1:30 with the wheels still rolling. Carry the moonlit river behind stands of spruce and let the trees thin as we climb toward Saltfjellet. Save Pip’s next appearance for the plateau. The [conductor’s lines](#the-conductor) still need recording.
 3. **Plan the changes across the night.** Carry one sky clock and a consistent light direction through turns. Set where blue hour fades, snow thins and aurora builds. Reserve the brightest green for the lanterns. Match the sound of the wheels to cuts, stops and open water. Leave space around the five conductor cues.
 4. **Review a long stretch.** Play [B27](#b27--across-the-sound) in the background. Check how the turns feel from our seat and listen for knocks that call attention to a repeat. Decide how far apart to space the views of our own train over three hours.
 
@@ -125,7 +138,7 @@ The [offline study](route/index.html) pairs the proposed film clock with a sampl
 
 Open `route/index.html` directly, keeping the files in that folder together. Select [01:04:40 west of Valnesfjord](route/index.html#t=3880) and try **Look left** to compare the two sides of the line. The play time beside the location opens the corresponding moment in B27. Below the map, **Follow our carriage through the turns** plays the same file at normal speed alongside the model railway. The main map always shows the real railway as far as Bodø.
 
-To regenerate the map, [B24 contours](motion/source/sets/nervatnet.json), [six further B25 views](motion/source/sets/nordland.json), [B26’s wider Fauske panorama](motion/source/sets/horseshoe.json) and [B27’s coastal views](motion/source/sets/crossing.json), install the [survey dependencies](route/source/requirements.txt) in a separate environment, then run `python route/source/survey.py --cache /tmp/npe-route` from the project root. The [builder](route/source/survey.py) checks the downloaded archives against the recorded edition and reads the chapter and Pip tables on this page. Rerun it after updating those tables. Use `python -m unittest discover -s route/source` to check the timetable, profile and viewing direction.
+To regenerate the map, [B24 contours](motion/source/sets/nervatnet.json), [six further B25 views](motion/source/sets/nordland.json), [B26’s wider Fauske panorama](motion/source/sets/horseshoe.json), [B27’s coastal views](motion/source/sets/crossing.json), [Bodø](motion/source/sets/bodo.json) and [the first visit](motion/source/sets/rana.json), install the [survey dependencies](route/source/requirements.txt) in a separate environment, then run `python route/source/survey.py --cache /tmp/npe-route` from the project root. The [builder](route/source/survey.py) checks the downloaded archives against the recorded edition and reads the chapter and Pip tables on this page. Rerun it after updating those tables. Use `python -m unittest discover -s route/source` to check the timetable, profile and viewing direction.
 
 ## The conductor
 
@@ -200,6 +213,171 @@ Use original characters and recordings. For supporting assets, start with [Poly 
 ---
 
 ## Test notes for production
+
+### B34 · North Pole Express
+
+[Watch the short film](motion/North-Pole-Express.mp4) · 6 minutes · 1280 × 720 at 48 fps · [Stereo mix and credits](sound/Source.md#b34--north-pole-express)
+
+The short tells one story from the longer plan. The calf takes Pip’s pom-pom in Mo i Rana. We meet it again on the platform at the North Pole. Use the [short film clock](motion/source/short_route.py) for the times below. The [three-hour route](#the-night-run) keeps its own timing.
+
+| Time | What to watch |
+| --- | --- |
+| 0:04–1:15 | [All Aboard](#b33--all-aboard) opens on the conductor’s signal. The engine answers. Pip taps the glass at 0:47. Watch his cap at 1:04. |
+| 1:28–2:54 | Snow-laden firs cover the move to [Nervatnet](#b27--across-the-sound). Look for the herd on the bank around 2:20. |
+| 2:55–3:25 | The window reflects the carriage. Seven paper stars drift into the shape of the Dipper. The first star meets the light on a boat’s mast in Bodø. |
+| 3:25–4:40 | In [The Home Shore](#b31--the-home-shore), Pip lays the rails out to sea. The bend brings the mainland back into view before the climb. |
+| 4:40–5:14 | A cloud fills the window. Follow the tracks in the snow past the post office and the sleigh. The train comes to rest at the North Pole. |
+| 5:18–5:53 | Pip taps again. Santa presses the wool to the window at 5:32. The pom-pom lands at 5:37.5. Watch Pip’s mittens when the calf leans in again. |
+| 5:53–6:00 | A last wave gives way to a [foil ticket](motion/source/fare.py) with the route stamped under the train. |
+
+**Through the glass.** [The transitions](motion/source/short_pass.py) keep the window in place. Use the B33 seat for the [arrival](motion/source/polar_window.py). Drive the approach by distance remaining and play the latch rebounds and wheel sounds forwards. Hold the village at the stop. Let the steam, lights, sky and snow keep moving. For the [post elves](motion/source/parcel_post.py), use the shape of the foreground lamp to hide the passing elf behind it.
+
+**One red pom-pom.** The [felt calf](motion/source/sleigh_calf.py) and [Santa](motion/source/santa.py) are articulated Blender miniatures. [Their shared poses](motion/source/reunion.py) give the antler and mitten the same point in space. Project it through the stopped camera and trade the physical yarn for the [frost drawing](motion/source/homecoming.py) at the same pixel. Keep the growing frost, the toss, the catch and the calf’s second attempt together. Save the [B32 timing](#b32--the-pom-pom-thief) for the first visit.
+
+**Check every exposure.** In a long Cycles run, sections of Santa’s beard and buttons went black at 5:36.27. Frames rendered separately still looked right. A fresh process restored the materials. Shorter batches helped, though the calf’s pink ears also lost their colour for a second. Before compositing, [the renderer](motion/source/short_film.py) checks every cast exposure for unlit patches on the opaque felt. With `--engine` supplied it renders any affected frames again with persistent scene data disabled and checks each replacement.
+
+**Sharing.** The [two-pass H.264 export](motion/source/final_print.py) gives extra detail to Pip’s fine lines and the two post elves. The letter seal and the ribbons on the parcels softened in the first compression test. Check those at 5:01–5:06 and watch the light catch the ticket at 5:56. The 99.1 MB file carries the wheel recording and terrain credits in its metadata.
+
+**Playback check.** All 2,292 cast exposures passed the lighting check. The finished MP4 decoded to 17,280 frames with consecutive timestamps, each spanning exactly 1,000 audio samples. Chrome played all six minutes at normal speed with no stalls or dropped frames. The red yarn remained visible at its expected position in every frame between the stop at 5:14 and the ticket dissolve at 5:53.5.
+
+**Rebuild.** Use B33’s [two Python environments](#b33--all-aboard), Liberation Serif and Sans, and FFmpeg with libx264, zscale and AAC. [The renderer](motion/source/short_film.py) reads B33, B27 and B31 from `motion/`. It needs no new model downloads. Use a fresh work directory for changed sets or camera motion. Keep it to resume interrupted Cycles renders and to reuse the ten lossless reels for a remix.
+
+```sh
+python motion/source/short_film.py --work /tmp/npe-short --engine /path/to/blender-python --cache /tmp/npe24/ride/cache --output North-Pole-Express-review.mp4
+python -m unittest discover -s motion/source
+```
+
+For this print, `--boarding` pointed to B33’s lossless `opening.ffconcat`. The optional `--fjord-motion` and `--flight-motion` read the corresponding B27 and B31 `controls.npz` files for the tunnel reflection. Use `--help` for individual stages. With the same picture and wheel timing, run just `audio finish` to revise the effects.
+
+### B33 · All Aboard
+
+[Watch B33](motion/B33-all-aboard.mp4) · 1280 × 720 at 48 fps · 90 seconds · Approved opening
+
+Keep the departure, the transition from the station to the river and Pip’s first visit together. For a longer cut, continue the carriage motion and wheel recording through 1:30 at 6.18 m/s. Omit the standalone audio fade at the join.
+
+| Time | From the right window |
+| --- | --- |
+| 0:04 | The conductor cups his hand for the platform call. Watch the lantern light cross the sill. |
+| 0:12–0:21 | The train takes up the slack. The latch flicks once. The Mo i Rana sign passes between two little firs. |
+| 0:28–0:38 | A red sledge waits by the gate. The church and station clocks both read just before four. The ticket punch clicks as the river opens up. |
+| 0:45–1:15 | [Pip’s first visit](#b32--the-pom-pom-thief) plays out on the same pane. The calf steals the pom-pom at 1:04. |
+| 1:15–1:30 | Leave the glass clear as the next stand of firs draws near. |
+
+**One seat.** The [station pass](motion/source/booking_hall.py) brings the pilot’s original [buildings](pilot/source/platform_set.py), luggage and [conductor](pilot/source/conductor.py) into the current window. [Use the same camera](motion/source/depot_pass.py) for the platform and the village. The [river road](motion/source/mill_road.py) extends B32’s miniature in both directions. It keeps the right-hand skyline at the first taps. The houses and riverbank are invented. Keep the nearest snow below the sill even when there is water beyond it.
+
+**One departure.** The [distance clock](motion/source/departure.py) follows the pilot from rest at 12.4 seconds through 20 seconds, then eases into 6.18 m/s by 28 seconds. The sky, snow and steam can move while the platform stands still. The curtain cords and our seat respond to the pull and the wheels. At 31 seconds the suspension matches B24. Keep the [three voice cues](#the-conductor) open and use [one pair of taps](sound/Source.md#b33--all-aboard) for the whole opening.
+
+**Station grain.** Use the same Cycles sample count for the still platform and the moving exposures. Starting at 160 and switching to 96 gave a different grain pattern when the render resumed. Check the first frames of travel around 0:12.4 against the held station. The whole platform pass uses 96 samples here.
+
+**Playback check.** The local MP4 played through in Chrome at normal speed without stalls or dropped frames. All 4,320 frames had the expected timestamps. The sky, shore and sill lined up with B32 at seven points during Pip’s visit. The [route map](route/index.html#t=0) opens matching moments throughout the first 90 seconds.
+
+**Rebuild.** Use the [B25 setup](#rebuilding-b25) with OpenEXR 3.5.5 in the [motion environment](motion/source/requirements.txt) and SciPy alongside bpy 5.2.5 in the Blender environment. The [renderer](motion/source/all_aboard.py) can run offline. Reuse B24’s 359 curtain exposures and add 228 for the departure at this size. Keep the cache for the station, conductor, cloth and six lossless sections of the ride. The frost and final mix are separate so the voice recording can be added without rendering the scenery again.
+
+```sh
+python motion/source/all_aboard.py --engine /path/to/blender-python --cache /tmp/npe24/ride/cache --output B33-review.mp4
+python -m unittest discover -s motion/source
+```
+
+### B32 · The Pom-Pom Thief
+
+[Watch B32](motion/B32-the-pom-pom-thief.mp4) · 1280 × 720 at 48 fps · 30 seconds · Working reference for Pip’s first visit
+
+Keep the bow, the calf’s glance toward our seat and the two pats. Leave the 3.6 seconds between the pluck and the first pat so the audience can spot the theft before Pip does.
+
+- **0:02–0:13** · Two taps, a patch of frost and a snowflake above the mitten. The calf forms on all fours.
+- **0:14–0:19** · The calf tests the ice, hops across and nuzzles the mitten. Pip closes his eyes to take a bow. The red wool comes loose at 0:19.
+- **0:20–0:28** · The calf turns toward our seat and trots off along the frost. Pip pats the bare seam twice, looks under his boot and fades back into the pane.
+
+**How the trick works.** The [B17 takes](motion/wan/) supplied the hop and mitten timing. [Pip](motion/source/little_bow.py) stays on the same articulated drawing through the nuzzle and bow. The [calf](motion/source/turn_and_trot.py) follows the moving seam with its mouth. At the bite, the [wool](motion/source/stolen_wool.py) changes from following the hat to following the lip. A short strand stretches and curls back. Its swing follows the calf through the [turn](motion/source/calf_turn.py). Keep the red tuft on the same frame as its owner. Draw fast gestures at 48 fps and hold quieter poses for two frames. The [frost pass](motion/source/theft.py) uses the same eye movement as the window.
+
+**Place in the film.** The clip covers 00:00:45–00:01:15, with two seconds on either side of [the first visit](route/index.html#pip-1). The [five ridges](motion/source/sets/rana.json) use the right-hand view near rail km 499.703. The [miniature](motion/source/rana.py) holds the heading at the taps and invents the riverbank and houses. Leave dark firs behind the antlers as they grow. The [carriage and sound](sound/Source.md#b32--the-pom-pom-thief) come from the steady ride. [B33](#b33--all-aboard) brings the departure up to that speed before the river.
+
+Use the [B25 setup](#rebuilding-b25). The [renderer](motion/source/first_visit.py) can reuse B24’s curtain exposures and caches the river before adding the characters. The drawing and sound passes run locally without a new model generation.
+
+```sh
+python motion/source/first_visit.py --engine /path/to/blender-python --cache /tmp/npe24/ride/cache --output B32-review.mp4
+python -m unittest discover -s motion/source
+```
+
+### B31 · The Home Shore
+
+[Watch B31](motion/B31-the-home-shore.mp4) · 1280 × 720 at 48 fps · 1 minute 20 seconds · Approved reference for the sea crossing
+
+Keep the sparks running out of sight, the open horizon offshore and the view back to the station. Use the climb through cloud as a movement reference. This test brings the climb forward to Bodø. Its timing in the [full crossing](#a-possible-flight-over-the-sea) is still open.
+
+The right window faces northwest as we leave Bodø. Then our coach turns north and we look east across the harbor. [B30](#b30--above-the-clouds) had a pier and a landing but no ground beneath the approach. Its minimum ridge height also filled in the gaps between the headlands.
+
+- **0:00–0:18** · Find the footbridge beside the red warehouses. As they slide away, the light runs out over an open horizon between the headlands.
+- **0:28–0:46** · The warehouses come back from the right. At 0:38 look beyond the sailboat to the empty platform. The track in front of it passes through the spot where we started.
+- **0:52–1:16** · The lighthouse passes between us and the mainland. The clock tower, fishing boat and town are still in their original places when the clouds part.
+
+**How to repeat it.** Keep B30’s carriage, performance, track and [sound](sound/Source.md#b30--above-the-clouds). The [Bodø survey](motion/source/sets/bodo.json) gives the directions of the distant ridges. The [near coast](motion/source/home_shore.py) is an invented miniature. Anchor the buildings and firs to the final snow mesh. Run the [shore checks](motion/source/test_home_shore.py) against the actual rails and finished mountain surfaces. On the longer trip, let land recede on its own bearing until only sea and sky remain offshore.
+
+Use the [B25 setup](#rebuilding-b25) and an OpenGL 4.3 driver for the clouds. With all 475 curtain exposures cached, the RTX 3060 system took just over 12 minutes to render, mix and encode B31.
+
+```sh
+python motion/source/last_stop.py --edition B31 --samples 96 --engine /path/to/blender-python --cache /tmp/npe25/cache --output B31-review.mp4
+python -m unittest discover -s motion/source
+```
+
+### B30 · Above the Clouds
+
+[Watch B30](motion/B30-above-the-clouds.mp4) · 1280 × 720 at 48 fps · 1 minute 20 seconds · First climbing test
+
+This study brings the climb forward to Bodø so we can see both ends of the same train take the incline in one shot. The [full route](#a-possible-flight-over-the-sea) still leaves room for Lofoten and the whale before the climb.
+
+- **0:10.50–0:14.5** · Pip’s flake hits the last timber. The rails open at an angle and settle flat. Two sparks accelerate away, leaving a few grains of ice behind. By the right curtain the sparks are about 480 m beyond the pier and the engine center is only 20 m across.
+- **0:12–0:44** · Follow the green engine uphill, then look back at the same red houses from the other side. Listen for the wooden deck under our own wheels at 0:33.6. Our coach reaches the end of the pier at 0:43.6.
+- **0:54–1:20** · The lighthouse drops below eye level. The compartment comes into view in the glass around 1:04. Above the cloud, the little fishing boat reappears through a gap. The train reaches about 40 km/h.
+
+**How to repeat it.** Keep [B29’s performance](#b29--the-starlight-rails) and time the two tips independently of the wheels. Use [one climbing track](motion/source/ascent.py) for the rolling stock, the view and the [sound](sound/Source.md#b30--above-the-clouds). Both bogies determine each car’s height and pitch. The 12.4° grade is deliberate miniature exaggeration. [Build and light the clouds](motion/source/sea_mist.comp) once in world space. [Trace through them](motion/source/clouds.glsl) to the scenery and the horizon separately so the lighthouse can stay clear against a cloudy sky.
+
+Use the [B25 setup](#rebuilding-b25) and reuse its curtain cache. The new bank requires OpenGL 4.3 compute shaders. With all 475 curtain exposures cached, the 720p render, sound and encode took about 6½ minutes on the RTX 3060 system. [The motion tests](motion/source/test_ascent.py) check the spark exit, track clearance, wheel timing and height of the train.
+
+```sh
+python motion/source/last_stop.py --edition B30 --samples 96 --engine /path/to/blender-python --cache /tmp/npe25/cache --output B30-review.mp4
+python -m unittest discover -s motion/source
+```
+
+### B29 · The Starlight Rails
+
+[Watch B29](motion/B29-the-starlight-rails.mp4) · 1280 × 720 at 48 fps · 24 seconds · Original test of the two rails
+
+Watch Pip draw the rails from 0:08. At 0:10.50 his snowflake reaches the pier. Two sparks run ahead of the engine. As the rails roll into place, look for the cross ties between them. From 0:13 to 0:17 the coach lights in the water take over from the frost.
+
+**The flight from the glass.** The first pass kept the star and its trail too large and lit the pier early. At 0:09.50 the tip of the drawing now curls off the pane into the set. As the depth increases from 1.06 to 198 metres, the snowflake shrinks in perspective and the trail narrows. Keep just a pinpoint of light visible when the arms are too small to see. Wait for contact before splitting the light across the first metre of track.
+
+**What changed.** [B28](#b28--the-last-stop-on-the-map) looked slow and the track read as one silver line. From our nearly level seat the two running surfaces project about a fifth of a pixel apart at 720p. [Pip’s drawing](motion/source/silver_curve.py) shows the pair in perspective. Outside, the forming ice briefly opens toward the window, then levels out. The [finished track](motion/source/quayside.py) has steel rail heads, dark webs, wooden ties and little brass ends. The spacing and thickness are exaggerated for this distance.
+
+**Pace.** Keep the boats and houses at the old pace. The [wheel recording](sound/Source.md#b29--the-starlight-rails) drives a rise from about 22 to 32 km/h (14 to 20 mph) over the water. The [engine and our seat](motion/source/bodo.py) follow B28’s bend. The engine center clears the last pile at 0:12.01, the reflections reach the end of the drawing about two seconds earlier than in B28, and our coach center would cross at 0:43.51, beyond the cut. The [proposed flight](#a-possible-flight-over-the-sea) would come later.
+
+Use the [B25 setup](#rebuilding-b25). The two editions have separate clean harbor renders. The faster run reuses the original B24 curtain library and adds poses for the new wheel impacts.
+
+```sh
+python motion/source/last_stop.py --edition B29 --samples 96 --engine /path/to/blender-python --cache /tmp/npe25/cache --output B29-review.mp4
+python -m unittest discover -s motion/source
+```
+
+### B28 · The Last Stop on the Map
+
+[Watch B28](motion/B28-the-last-stop-on-the-map.mp4) · 1280 × 720 at 48 fps · 24 seconds · Original crossing
+
+At [01:14:38](route/index.html#pip-3) the last fishing boats pass the window. Watch the snowflake leave Pip’s mitten at 0:07. It draws a silver curve and lifts off the glass. At 0:10.50 it touches the end of the pier just ahead of the snowplow. Watch the windows reflected in the water from 0:12 to 0:19. Can you tell where the frost ends and the reflections take over?
+
+**Track and scenery.** The [Bodø survey](motion/source/sets/bodo.json) supplies the approach bearing and five ridges from the last railway point at km 728.75. The [harbor](motion/source/quayside.py), pier and onward track are inventions. The boats rock around their own keels. The sky and its broken reflection share a bearing. The lighthouse stands far enough to the right to keep Pip’s face against open water.
+
+The [bend](motion/source/bodo.py) turns 112.5° toward grid north, with a 100 m radius and a 44 m transition at either end. Each vehicle follows its two bogies. The engine center passes the last pile at 0:12.18. The model puts the center of our coach there at 0:56.95, well after the cut. For a longer take, keep this line and extend the scenery, moving train, star rails and wheel recording through the carriage crossing. The conductor’s next call is at [01:16:00](#011600-leaving-the-harbor).
+
+**Pip and the light.** The [new performance](motion/source/pip_harbour.py) uses the articulated part of B17, with the pom-pom removed. One boot stays planted during his sidestep. Pip moves at 24 fps, with an exposure on every frame during the cast. [The seed](motion/source/silver_curve.py) takes its starting position and velocity from the moving mitten. The frost stays fixed to the pane while the reflected windows travel along it. The leading coach and then the cab determine where the ice thins. [The sound notes](sound/Source.md#b28--the-last-stop-on-the-map) cover the cast and crossing.
+
+#### Rebuilding B28
+
+Use the [B25 setup](#rebuilding-b25) and a fresh output path. [The renderer](motion/source/last_stop.py) reuses the 720p curtain exposures and saves a clean harbor pass so changes to the performance or glass tones can reuse it. On the RTX 3060 with the curtains cached, a full review render took about two minutes. No new model inference is needed.
+
+```sh
+python motion/source/last_stop.py --engine /path/to/blender-python --cache /tmp/npe25/cache --output B28-review.mp4
+python -m unittest discover -s motion/source
+```
 
 ### B27 · Across the sound
 

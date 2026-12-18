@@ -283,6 +283,8 @@ vec3 lensGlow(vec2 uv){
 
 // Cabin motion
 // B21 evening pass
+// Mo i Rana platform
+// Cloud bank
 
 void main() {
     vec2 uv=gl_FragCoord.xy/size;
@@ -360,11 +362,21 @@ void main() {
     }
 #endif
 #endif
+#ifdef B30
+    scene=cloudPass(uv,p,scene,trees,gap);
+#else
     scene=scene*(1.-trees.a)+trees.rgb;
+#endif
 #ifdef B20
+#ifndef B30
     scene+=lensGlow(uv);
+#endif
     // Preserve detail in the bright windows.
     scene=min(scene,vec3(.83))+.17*(1.-exp(-max(vec3(0.),scene-.83)/.205));
+#endif
+#ifdef B33
+    if(station.x<32.)scene=platform(scene,uv,ray,flakes);
+    else
 #endif
     scene=scene*(1.-flakes.a)+flakes.rgb;
 #ifdef B25
@@ -376,6 +388,10 @@ void main() {
     lamp+=.053*portal.z+.036*arcade.z+.012*portal.z*sin(metres*.537);
 #endif
     vec3 carriage=matte*(1.+lamp*vec3(1.,.86,.54));
+#ifdef B33
+    // A little reflected gold comes across the varnish with the hand lamp.
+    carriage+=lanternLight(uv)*carriage*vec3(.29,.16,.036);
+#endif
     vec3 color=mix(carriage,scene,gap);
 #ifdef B21
     // Very thin ice scatters the bright snow behind it. Blend the highlights

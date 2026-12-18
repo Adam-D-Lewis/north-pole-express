@@ -1,4 +1,4 @@
-"""Build the offline route study and the ridges used for B24 through B27.
+"""Build the offline route study and the ridges used for the window shots.
 
 Run from the project root with the packages in route/source/requirements.txt.
     python route/source/survey.py --cache /tmp/npe-route
@@ -185,7 +185,7 @@ def nervatnet(track, terrain, reference=HERE, *, margin=0, panorama=False):
         # B26 looks through more than a right angle on the first curve.
         # Sample equal increments of azimuth, including behind the original
         # picture plane, and let each layer wrap around the same rail point.
-        x = np.arange(-1140, 3281, 5)
+        x = np.arange(-1140 - margin, 3281 + margin, 5)
         angle = bearing + (x - 640) / lens
         rays = np.column_stack((np.sin(angle), np.cos(angle)))
     else:
@@ -252,6 +252,18 @@ def crossing(track, terrain):
         ),
         "valley": dict(at=490, **nervatnet(track, terrain, chainage(490), margin=820)),
     }
+
+
+def bodo(track, terrain):
+    """Keep the real station and approach tangent as the origin of the sea bend."""
+    return nervatnet(track, terrain, END, panorama=True, margin=400)
+
+
+def first_visit(track, terrain):
+    """Hold the right-hand view at Pip's first tap for the glass performance."""
+    # The first moving section of railClock in night.js, from 00:14 to 04:55.
+    at = START + (512.65 - START) * (47 - 14) / (295 - 14)
+    return nervatnet(track, terrain, round(at, 3))
 
 
 def railway_data(track, terrain):
@@ -393,6 +405,13 @@ def main():
     )
     (ROOT / "motion/source/sets/crossing.json").write_text(
         json.dumps(crossing(track, terrain), ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    (ROOT / "motion/source/sets/bodo.json").write_text(
+        json.dumps(bodo(track, terrain), ensure_ascii=False, allow_nan=False) + "\n"
+    )
+    (ROOT / "motion/source/sets/rana.json").write_text(
+        json.dumps(first_visit(track, terrain), ensure_ascii=False, allow_nan=False)
+        + "\n"
     )
     print(
         f"{len(survey['rail']['points'])} railway samples, {len(survey['coast'])} coast polygons, "

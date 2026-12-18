@@ -163,7 +163,7 @@ class Comets:
 def soundtrack(path, ff):
     """Stereo carriage, struck glass, dry crystals and a breath of wind."""
     import soundfile as sf
-    from scipy.signal import butter, sosfilt
+    from crystals import crystals, room
 
     rate = 48000
     rng = np.random.default_rng(192512)
@@ -191,38 +191,7 @@ def soundtrack(path, ff):
     assert len(bed) == 30 * rate
     detail = np.zeros_like(bed)
 
-    def put(at, wave, pan):
-        i = round(at * rate)
-        angle = (np.clip(pan, -1, 1) + 1) * np.pi / 4
-        detail[i : i + len(wave), 0] += wave * np.cos(angle)
-        detail[i : i + len(wave), 1] += wave * np.sin(angle)
-
-    def air(at, seconds, low, high, vol, start, end):
-        t = np.arange(round(seconds * rate)) / rate
-        wind = sosfilt(
-            butter(3, [low, high], btype="bandpass", fs=rate, output="sos"),
-            rng.normal(size=len(t)),
-        )
-        wind *= vol / np.std(wind) * np.sin(np.pi * t / seconds) ** 1.65
-        put(at, wind, start + (end - start) * t / seconds)
-
-    def glass(at, hz, vol, pan, life):
-        t = np.arange(int(rate * 5 * life)) / rate
-        wave = sum(
-            gain * np.sin(2 * np.pi * hz * mul * t) * np.exp(-decay * t / life)
-            for mul, gain, decay in [
-                (1, 0.77, 1),
-                (1.002, 0.21, 1.4),
-                (2.67, 0.23, 2.3),
-                (4.18, 0.088, 3.1),
-            ]
-        )
-        put(at, wave * vol * (1 - np.exp(-1500 * t)), pan)
-
-    def tap(at, pan, vol, base):
-        glass(at, base, vol, pan, 0.048)
-        glass(at, base * 2.77, 0.47 * vol, pan, 0.075)
-        air(at, 0.018, 310, 3440, 0.29 * vol, pan, pan)
+    air, glass, tap = crystals(detail, rate, rng)
 
     # Soft woodwork and a momentary rattle over two track joints.
     for when, side in [(3.27, -0.65), (27.83, 0.68)]:
@@ -270,11 +239,7 @@ def soundtrack(path, ff):
             0.4 - 0.88 * u,
             0.1 + rng.uniform(0, 0.1),
         )
-    # Short reflections from timber and a quieter opposite wall.
-    out = detail.copy()
-    for ms, vol in [(12, 0.16), (29, 0.1), (48, 0.094), (76, 0.053), (118, 0.037)]:
-        delay = ms * 48
-        out[delay:] += detail[:-delay, ::-1] * vol
+    out = room(detail)
     time = np.arange(len(bed)) / rate
     mix = bed * (0.95 - 0.075 * np.exp(-(((time - 20) / 3) ** 2)))[:, None] + out
     mix *= (

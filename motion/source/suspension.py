@@ -76,7 +76,7 @@ def catch(times, joints):
     return angle
 
 
-def responses(sound, joints):
+def responses(sound, joints, *, traction=None):
     """Build one continuous ride from the uncompressed stereo recording."""
     if sound.ndim != 2 or sound.shape[1] != 2 or len(sound) % 48000:
         raise ValueError("Expected whole seconds of 48 kHz stereo")
@@ -126,6 +126,13 @@ def responses(sound, joints):
     along = sway * (0.060 * roll + 0.025 * rough)
     across = sway * (0.11 * roll + 0.03 * rough)
     vertical = (0.33 + 0.67 * sway) * (0.11 * rough + 0.057 * roll)
+    if traction is not None:
+        # At the platform, start the springs only when the coupling draws
+        # tight. The fringe trails the accelerating carriage down the line.
+        moving, pull, lift = traction(t)
+        along = moving * along + pull
+        across *= moving
+        vertical = moving * vertical + lift
     for joint in joints:
         time = joint.at
         strength = (joint.strength / 0.038) ** 2

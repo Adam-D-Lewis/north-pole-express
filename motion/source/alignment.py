@@ -34,8 +34,8 @@ WATER = (*PASSAGE["WATER"][:5], (401.0, TUNNELS[5][0]), PASSAGE["WATER"][6])
 SPLICE = 481.0
 
 
-def when(s):
-    return brentq(lambda t: ODOMETER(t) - s, 0, DURATION)
+def when(s, odometer=ODOMETER):
+    return brentq(lambda t: odometer(t) - s, 0, DURATION)
 
 
 @dataclass(frozen=True)
@@ -78,6 +78,17 @@ DECK = when(BRIDGES["fauske"].start + BRIDGES["fauske"].span[0])
 SEA_DECK = when(BRIDGES["sound"].start + BRIDGES["sound"].span[0])
 
 
+def turn_fraction(s, begin, end, ease):
+    """Integrated curvature of the two transitions and the arc between them."""
+    length = end - begin
+    if length < 2 * ease or ease <= 0:
+        raise ValueError("Overlapping transition curves")
+    x = np.clip(s - begin, 0, length)
+    up, down = np.minimum(x, ease), np.maximum(x - (length - ease), 0)
+    integral = np.maximum(0, x - ease) + (up**2 - down**2) / (2 * ease)
+    return integral / (length - ease)
+
+
 def alignment(s):
     """Integrate curvature in grid coordinates, before separating the sets.
 
@@ -93,15 +104,10 @@ def alignment(s):
 
     def curve(begin, end, target, ease):
         nonlocal last, direction
-        if begin < last or end - begin < 2 * ease:
+        if begin < last:
             raise ValueError("Overlapping transition curves")
+        heading[:] += (target - direction) * turn_fraction(s, begin, end, ease)
         last = end
-        length = end - begin
-        x = np.clip(s - begin, 0, length)
-        # Integrals of the rising and falling ramps in curvature.
-        up, down = np.minimum(x, ease), np.maximum(x - (length - ease), 0)
-        integral = np.maximum(0, x - ease) + (up**2 - down**2) / (2 * ease)
-        heading[:] += (target - direction) * (integral / (length - ease))
         direction = target
 
     def steer(a, b, target, ramp=0.24):
