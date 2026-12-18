@@ -4,6 +4,7 @@
 (() => {
   const details = $("bends"),
     movie = $("ride"),
+    watch = document.querySelector(".watch"),
     slider = $("bend-time"),
     choices = [...details.querySelectorAll(".bend-header a")],
     cues = [...$("cues").children],
@@ -243,7 +244,6 @@
   }
 
   function describe(t, yaw) {
-    if (failed) return "B27 could not be loaded. Drag the slider to inspect the model track.";
     const target = bearing(model.target);
     if (t >= model.cues.at(-1)) {
       const view = (model.target * deg + MODEL_TRACK.angle + TAU) % TAU;
@@ -282,10 +282,6 @@
     });
     $("survey-link").href = "#t=" + (scene[0] + model.cues.at(-1));
     jump(model.cues[0] * fps);
-    if (!movie.src) {
-      movie.preload = "auto";
-      movie.src = document.querySelector(".watch").href;
-    }
   }
   function animate() {
     if (movie.paused) return;
@@ -325,7 +321,12 @@
     movie.muted = !movie.muted;
     $("speaker").textContent = movie.muted ? "Unmute" : "Mute";
   };
-  movie.onloadedmetadata = () => jump(frame);
+  // Only offer timed playback when the optional local render is available.
+  movie.onloadedmetadata = () => {
+    watch.href = movie.src;
+    if (key) jump(frame);
+    repaint();
+  };
   movie.onplay = () => {
     $("run-bend").textContent = "Pause";
     cancel();
@@ -341,9 +342,14 @@
   };
   movie.onerror = () => {
     failed = true;
-    $("run-bend").disabled = $("speaker").disabled = true;
-    showFrame(frame);
+    watch.href = "#trestle";
+    watch.textContent = "B27 diagrams";
+    movie.remove();
+    $("local-ride").hidden = false;
+    $("run-bend").hidden = $("speaker").hidden = true;
+    repaint();
   };
+  movie.src = "../motion/B27-across-the-sound.mp4";
   slider.oninput = () => jump(+slider.value);
   cues.forEach((b, i) => (b.onclick = () => jump(Math.ceil(model.cues[i] * fps))));
   $("survey-link").onclick = (e) => {

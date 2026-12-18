@@ -13,6 +13,10 @@ __pycache__/
 /models/
 *.safetensors
 
+# Local 1080p renders that exceed the Git LFS file limit on GitHub Free and Pro
+/motion/B26-around-the-bend.mp4
+/motion/B27-across-the-sound.mp4
+
 # Intermediate renders and disposable runs from the rebuild instructions
 .cabin-*/
 .onward-*/

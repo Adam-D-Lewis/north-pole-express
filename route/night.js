@@ -967,9 +967,9 @@ function show() {
   }
   episode.textContent = review ? "B27 · Rail km " + k.toFixed(1) : banner;
   const screening = films.find(([a, b]) => t >= a && t < b);
-  if (screening) {
-    const [start, , selector, film] = screening;
-    const clip = document.querySelector(selector);
+  const clip = screening && document.querySelector(screening[2]);
+  if (clip && !clip.hash) {
+    const [start, , , film] = screening;
     const elapsed = t - start;
     const stamp = clock(elapsed).slice(3);
     const link = document.createElement("a");

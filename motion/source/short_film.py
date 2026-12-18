@@ -305,6 +305,10 @@ def main():
         p.error("Install FFmpeg or supply --ffmpeg.")
     if any(name not in steps for name in args.parts):
         p.error("Choose one or more of " + ", ".join(steps))
+    if {"firs", "fjord", "stars"}.intersection(args.parts or steps) and not FJORD.is_file():
+        p.error(
+            f"Missing local render {FJORD}. Follow 'Rebuilding B27' in North Pole Express.md first."
+        )
     args.work.mkdir(parents=True, exist_ok=True)
     for part in args.parts or steps:
         if part in CUTS:

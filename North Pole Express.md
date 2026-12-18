@@ -240,7 +240,7 @@ The short tells one story from the longer plan. The calf takes Pip’s pom-pom i
 
 **Playback check.** All 2,292 cast exposures passed the lighting check. The finished MP4 decoded to 17,280 frames with consecutive timestamps, each spanning exactly 1,000 audio samples. Chrome played all six minutes at normal speed with no stalls or dropped frames. The red yarn remained visible at its expected position in every frame between the stop at 5:14 and the ticket dissolve at 5:53.5.
 
-**Rebuild.** Use B33’s [two Python environments](#b33--all-aboard), Liberation Serif and Sans, and FFmpeg with libx264, zscale and AAC. [The renderer](motion/source/short_film.py) reads B33, B27 and B31 from `motion/`. It needs no new model downloads. Use a fresh work directory for changed sets or camera motion. Keep it to resume interrupted Cycles renders and to reuse the ten lossless reels for a remix.
+**Rebuild.** [The renderer](motion/source/short_film.py) reads B33, B27 and B31 from `motion/`. Git LFS supplies B33 and B31. [Render B27 locally](#rebuilding-b27) before starting a fresh build. Use B33’s [two Python environments](#b33--all-aboard), Liberation Serif and Sans, and FFmpeg with libx264, zscale and AAC. It needs no new model downloads. Use a fresh work directory for changed sets or camera motion. Keep it to resume interrupted Cycles renders and to reuse the ten lossless reels for a remix.
 
 ```sh
 python motion/source/short_film.py --work /tmp/npe-short --engine /path/to/blender-python --cache /tmp/npe24/ride/cache --output North-Pole-Express-review.mp4
@@ -381,7 +381,7 @@ python -m unittest discover -s motion/source
 
 ### B27 · Across the sound
 
-[Watch B27](motion/B27-across-the-sound.mp4) · 1920 × 1080 at 48 fps · 10 minutes · For review
+[Rebuild B27 locally](#rebuilding-b27) · 1920 × 1080 at 48 fps · 10 minutes · For review
 
 **What changed.** In B26 the engine and carriage shared a track within each set, but the track ended too soon. At the trestle we followed the full 119° bend, then a change of set reset the direction by 77° inside the tunnel. At the coast we completed just 46° of a 124° bend before leaving that set. The stronger rocking also drew too much attention. B27 restores the camera and latch movement from B25 and keeps the painted tunnels, paper stars and smaller fox.
 
@@ -422,25 +422,25 @@ Use the [B25 setup](#rebuilding-b25) with the same local performances and a fres
 ```sh
 python route/source/model.py
 python -m unittest discover -s motion/source
-python motion/source/through.py --edition B27 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe27/cache --output B27-review.mp4
+python motion/source/through.py --edition B27 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe27/cache --output motion/B27-across-the-sound.mp4
 ```
 
 **Render budget.** With 2,113 curtain exposures already cached, the first full B27 render on the RTX 3060 took 1 hour 22 minutes 56 seconds, including 3 minutes 10 seconds for the encode. The 104 lossless sections took 49.86 GiB, the shared curtains 12.36 GiB and the MP4 2.21 GiB. Keep extra space for replacement sections and the previous movie until the new cut passes playback.
 
 ### B26 · Around the bend
 
-[Watch the earlier ten-minute journey](motion/B26-around-the-bend.mp4) · 1920 × 1080 at 48 fps · Stronger rocking and first train bends
+[Rebuild B26 locally](#rebuilding-b26) · 1920 × 1080 at 48 fps · 10 minutes · Stronger rocking and first train bends
 
 **Listen and watch from the seat.** Start at [00:56:30 on the film clock](route/index.html#b26). Try the opening minute and then leave the ride on through the forest. The main question is how the rise and fall feels over time. The cocoa, sill and curtains move together in the near view. The mountains stay much steadier. The seven paper stars keep [B25’s choreography](#b25--the-paper-stars).
 
 | Elapsed | What to look for |
 | --- | --- |
 | 1:54–1:58 | Painted sleigh, presents and two reindeer on the boards. |
-| [3:44–3:57](motion/B26-around-the-bend.mp4#t=224) | The green engine crosses the timber trestle, trails steam and enters the mountain. The lit coaches follow. |
+| 3:44–3:57 | The green engine crosses the timber trestle, trails steam and enters the mountain. The lit coaches follow. |
 | 4:06–4:36 | Pass the two wooden shelters, cross the deck and reach the same portal at 4:33. The compass rose from the tender returns as a painted winter rose. |
 | 5:43 | Watch the near and far edges of an opening pass in front of the islands. Look for a bronze diamond in each pier. |
 | 6:40–6:43 | A painted humpback and calf swim toward a striped lighthouse. The lighthouse reappears on the coast. |
-| [7:12–7:27](motion/B26-around-the-bend.mp4#t=432) | See the engine again on stone arches over the water. The last two short tunnels have riveted ribs and ice. |
+| 7:12–7:27 | See the engine again on stone arches over the water. The last two short tunnels have riveted ribs and ice. |
 | 7:30 | Check the upper edge of the pane on leaving the tunnel. Only the corner frost should travel with the cabin. |
 | 8:10 | The same felt fox looks up from a much smaller hollow beside a young spruce. |
 
@@ -459,7 +459,7 @@ python motion/source/through.py --edition B27 --width 1920 --samples 56 --engine
 Use the [B25 setup](#rebuilding-b25) and the same local performance files. Choose a fresh output name. The cache holds 2,113 Cycles exposures for 12,290 curtain poses and 104 lossless sections. Reuse it to resume an interrupted render.
 
 ```sh
-python motion/source/through.py --edition B26 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe26/cache --output B26-review.mp4
+python motion/source/through.py --edition B26 --width 1920 --samples 56 --engine /path/to/blender-python --cache /tmp/npe26/cache --output motion/B26-around-the-bend.mp4
 ```
 
 For a quicker motion check use `--width 960`. To change the static top of the fabric, use `/path/to/blender-python motion/source/headroom.py --output /tmp/top-review.png`. Review it at the high point of the sway before replacing the saved strip.

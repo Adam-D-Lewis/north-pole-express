@@ -20,6 +20,8 @@ Take the window seat from Mo i Rana to the North Pole. A little elf made of fros
 
 The videos and interactive style comparison use Git LFS. In a fresh clone with Git LFS available, run `git lfs install --local` and `git lfs pull` before playing or rebuilding shots. Keep model downloads and temporary renders outside the project folder.
 
+The ten-minute 1080p renders of [B26](North%20Pole%20Express.md#rebuilding-b26) and [B27](North%20Pole%20Express.md#rebuilding-b27) stay local. The finished six-minute film plays without them. Rebuild B27 to play the synchronized video in the route study or render the short film from source.
+
 ## Find your way around
 
 [B30 — Above the Clouds](motion/B30-above-the-clouds.mp4) is the first climbing test, before the mainland was built. [Shot notes](North%20Pole%20Express.md#b30--above-the-clouds)
@@ -28,7 +30,7 @@ The videos and interactive style comparison use Git LFS. In a fresh clone with G
 
 [B28 — The Last Stop on the Map](motion/B28-the-last-stop-on-the-map.mp4) is the original Bodø crossing at a steady 14 mph. [Shot notes](North%20Pole%20Express.md#b28--the-last-stop-on-the-map)
 
-[B27 — Across the sound](motion/B27-across-the-sound.mp4) runs ten minutes at 1080p and 48 fps. Follow the same film from above at the [timber trestle](route/index.html#trestle) or [stone viaduct](route/index.html#viaduct). [Shot notes](North%20Pole%20Express.md#b27--across-the-sound)
+[B27 — Across the sound](North%20Pole%20Express.md#b27--across-the-sound) follows the train through the fjords. Explore the [timber trestle](route/index.html#trestle) or [stone viaduct](route/index.html#viaduct) from above using the route slider.
 
 [B26 — Around the bend](North%20Pole%20Express.md#b26--around-the-bend) introduced the locomotive, decorated tunnels and smaller fox. [B25 — The paper stars](North%20Pole%20Express.md#b25--the-paper-stars) is the reference for the gentler carriage movement and seven paper stars.
 
