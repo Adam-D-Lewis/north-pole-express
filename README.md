@@ -63,3 +63,9 @@ The [project instructions](AGENTS.md) point to the [production guide](North%20Po
 ## Earlier studies
 
 Open the [interactive style comparison](North%20Pole%20Express.html) locally to compare the original three looks. The [original treatment](North%20Pole%20Express.pdf) and [one-minute pilot](pilot/North%20Pole%20Express%20-%20Mo%20i%20Rana.mp4) predate the current window design. The [pilot folder](pilot/) also contains the [village motion comparison](pilot/Village-motion-comparison.mp4) that led to our 48 fps choice.
+
+## License
+
+The original code, documentation, and media in this repository are licensed under the [Apache License, Version 2.0](LICENSE).
+
+Third-party materials retain their own terms. See the credits for the [route data](North%20Pole%20Express.md#route-data-and-credits) and the [train recording](sound/Source.md#field-recording).
